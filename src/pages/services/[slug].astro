@@ -27,9 +27,11 @@ const sidebar = (await getAllServices()).filter((s) => s.data.showOnSidebarMenu)
 const blocks = Array.from({ length: 5 }, (_, i) => d.contentBlocks[i] ?? { body: "" });
 const ids = [undefined, undefined, undefined, "Available-Dog-Vaccinations", "Available-Cat-Vaccinations"];
 const current = Astro.url.pathname.replace(/\/$/, "");
+// Social share image: the first content photo, like the live Webflow template
+// (Open Graph = "content-image-1"); the banner photo when a service has none.
 ---
 
-<BaseLayout title={d.metaTitle || d.name} titleTemplate="full" description={d.metaDescription} ogImage={d.pageHeaderImage}>
+<BaseLayout title={d.metaTitle || d.name} titleTemplate="full" description={d.metaDescription} ogImage={d.contentBlocks[0]?.image ?? d.pageHeaderImage} ogImageAlt={d.name}>
   <WfPageHeader title={d.name} image={d.pageHeaderImage?.src} service />
   <div class="general-section">
     <div class="container w-container">

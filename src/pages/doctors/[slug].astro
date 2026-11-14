@@ -16,7 +16,7 @@ const { doctor } = Astro.props;
 const d = doctor.data;
 ---
 
-<BaseLayout title={d.metaTitle || d.name} titleTemplate="full" ogImage={d.mainImage}>
+<BaseLayout title={d.metaTitle || d.name} titleTemplate="full" ogImage={d.mainImage} ogImageAlt={d.imageAltText || d.name}>
   <WfPageHeader title={d.name} />
   <div class="general-section">
     <div class="container w-container">

@@ -22,7 +22,7 @@ const fmt = (d: Date) => d.toLocaleDateString("en-US", { month: "long", day: "nu
 const here = postHref(post);
 ---
 
-<BaseLayout title={post.data.titleTag || post.data.name} titleTemplate="full" description={post.data.metaDescription || post.data.postSummary} ogType="article" contentClass="blog">
+<BaseLayout title={post.data.titleTag || post.data.name} titleTemplate="full" description={post.data.metaDescription || post.data.postSummary} ogType="article" ogImage={post.data.postThumbnail} ogImageAlt={post.data.thumbnailAlt || post.data.name} contentClass="blog">
   <div class="general-section">
     <div class="container w-container">
       <h1 class="text-center blog-title">{post.data.name}</h1>

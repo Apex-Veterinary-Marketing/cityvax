@@ -82,14 +82,27 @@ const canonicalUrl = canonical ?? toAbsolute(Astro.url.pathname);
 // OG/Twitter image: a page's own cover image (blog post, service) if given,
 // else the sitewide placeholder — see public/og-default.png (swap that file
 // in place per client; no code change needed, per direct instruction).
-// A collection page's cover (ImageMetadata) is cropped to the 1200×630
-// social-card size as a JPEG instead of sharing the raw full-size photo.
-const ogCrop = ogImage && typeof ogImage !== "string"
-  ? await getImage({ src: ogImage, width: 1200, height: 630, fit: "cover", format: "jpg", quality: 80 })
+// A collection page's cover (ImageMetadata) is cropped to the 1.91:1
+// social-card shape as a JPEG instead of sharing the raw full-size photo:
+// 1200×630 when the photo is big enough, otherwise the largest 1.91:1 crop it
+// holds (images are never upscaled, so asking for 1200×630 from a smaller photo
+// would give an uncropped image while the tags claimed 1200×630).
+const ogCropSize = (src: ImageMetadata) => {
+  let width = Math.min(1200, src.width);
+  let height = Math.round((width * 630) / 1200);
+  if (height > src.height) { height = src.height; width = Math.round((height * 1200) / 630); }
+  return { width, height };
+};
+// Under 600px wide, Facebook/LinkedIn only show a small thumbnail, so such a
+// photo falls back to the sitewide share card.
+const ogCropDims = ogImage && typeof ogImage !== "string" && ogCropSize(ogImage).width >= 600 ? ogCropSize(ogImage) : undefined;
+const ogCrop = ogCropDims && ogImage && typeof ogImage !== "string"
+  ? await getImage({ src: ogImage, ...ogCropDims!, fit: "cover", format: "jpg", quality: 80 })
   : undefined;
 const resolvedOgImage = toAbsolute(ogCrop?.src ?? (typeof ogImage === "string" ? ogImage : "/og-default.png"));
-const ogImageSize = ogCrop || !ogImage ? { width: 1200, height: 630 } : undefined;
-const resolvedOgImageAlt = ogImageAlt ?? (ogImage ? undefined : site.practiceName);
+const usesDefaultOg = !ogCrop && typeof ogImage !== "string"; // no image given, or too small
+const ogImageSize = ogCrop ? ogCropDims : usesDefaultOg ? { width: 1200, height: 630 } : undefined;
+const resolvedOgImageAlt = usesDefaultOg ? site.practiceName : ogImageAlt;
 
 // Preview build: SITE_URL (astro.config.mjs) points the build at a host other
 // than the production domain, e.g. the workers.dev address before DNS moves.

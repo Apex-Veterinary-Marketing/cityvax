@@ -1,29 +1,24 @@
 ---
-// Includes an id="hours" anchor section so links like
-// /general-information-request/#hours behave the same way the real V2
-// export's /general-information-request/#GIR-Hours callbar link did.
-// See Skeleton-Build-Spec.md §5/§6.
+// Exact replica of the live cityvax.com/general-information-request page
+// (Webflow), markup ported 1:1. The form column holds Gravity Forms form 867
+// on the agency onboarding site (the live Webflow form posted to Webflow's own
+// form backend, which doesn't exist off Webflow); auto-height is handled
+// site-wide by WebflowInteractions.astro (iframe.gfiframe).
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeaderBanner from "../components/PageHeaderBanner.astro";
-import GravityFormEmbed from "../components/GravityFormEmbed.astro";
+import WfPageHeader from "../components/WfPageHeader.astro";
+import WfCtaSection from "../components/WfCtaSection.astro";
+import WfLocationSection from "../components/WfLocationSection.astro";
 import { getSiteInfo } from "../lib/data/site";
+import { phoneHref } from "../lib/utils/phone";
 
 const site = await getSiteInfo();
+const tel = phoneHref(site);
+const GF_SRC = "https://onboarding.apexveterinarymarketing.com/gfembed/?f=867";
 ---
 
-<BaseLayout title="General Information Request" description="General information and contact request.">
-  <PageHeaderBanner heading="General Information" />
-  <div class="page-section">
-    {site.hours && (
-      <div id="hours" class="page-section__hours">
-        <h2>Hours</h2>
-        <div set:html={site.hours} />
-      </div>
-    )}
-    <GravityFormEmbed formId="general-information-request" context="general-info" heading="Request Information" />
-  </div>
+<BaseLayout title="Have General Questions For Our Staff?" titleTemplate="full" description={"Do You Have General Questions About Your Pet's Health? We Provide Exceptional, Low Cost Pet Vaccination Services in Houston, TX And Can Answer Any Question."}>
+  <WfPageHeader title="General Information Request" />
+  <div class="general-section"><div class="container w-container"><div class="grid-3 gir"><div class="w-node-ae8da7a8-bc66-cdeb-b905-9e9bac68fd0a-3fe921e1"><div class="w-form w-node-_6afc86f2-f268-d374-36c5-4fabbe277527-3fe921e1"><iframe src={GF_SRC} width="100%" height="500" frameborder="0" class="gfiframe" title="General Information Request form"></iframe></div></div><div class="w-node-ff3607b7-8ed1-bd75-53cf-9fc2683905dd-683905dd"><div class="w-dyn-list"><div role="list" class="w-dyn-items"><div role="listitem" class="w-dyn-item"><h2 class="display-3">CityVAX</h2></div></div></div><div class="mt-2 w-dyn-list"><div role="list" class="w-dyn-items"><div role="listitem" class="grid-1 w-dyn-item"><a href={tel} class="contact-link-block w-inline-block"><div>Phone:</div><div class="divider-1"></div><div>{site.phoneNumber}</div></a><a rel="nofollow" href="#" class="link-text w-inline-block"><div>Houston, TX</div><div>77003, 77004, 77006, 77021, 77061, 77065, 77080, 77087, 77091</div></a></div></div></div></div></div></div></div>
+  <WfCtaSection />
+  <WfLocationSection />
 </BaseLayout>
-
-<style>
-  .page-section { max-width: 40rem; margin-inline: auto; padding: var(--space-xl) var(--space-md); display: flex; flex-direction: column; gap: var(--space-xl); }
-</style>

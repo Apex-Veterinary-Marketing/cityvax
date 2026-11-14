@@ -13,6 +13,9 @@ const doctors = defineCollection({
       secondaryImage: image().optional(),
       showOnHome: z.boolean().default(false),
       imageAltText: z.string().optional(),
+      position: z.string().optional(), // Webflow "Position" (e.g. Operations Manager)
+      order: z.number().optional(), // Webflow CMS list order (Meet the Team)
+      metaTitle: z.string().optional(), // the live page <title>
     }),
 });
 
@@ -51,6 +54,8 @@ const services = defineCollection({
     z.object({
       name: z.string(),
       customName: z.string().optional(),
+      order: z.number().optional(), // Webflow CMS list order (nav menus, homepage cards)
+      footerOrder: z.number().optional(), // the live footer list uses a different sort
       serviceIcon: image().optional(),
       pageHeaderImage: image().optional(),
       contentBlocks: z
@@ -62,11 +67,13 @@ const services = defineCollection({
             // button, no image). Standard service page (agency Webflow
             // structure): 3 text+image blocks, then one "cta" block, then FAQs.
             style: z.enum(["default", "cta"]).default("default"),
+            imageSmaller: z.boolean().optional(), // Webflow: the last content image uses the "smaller" style
           })
         )
         .default([]),
       serviceCategory: z.array(reference("serviceCategories")).default([]),
       featured: z.boolean().default(false),
+      sidebarAnimal: z.enum(["cat", "dog"]).optional(), // Webflow switch: which illustration sits under the services sidebar
       featuredHeading: z.string().optional(),
       featuredText: z.string().optional(),
       showOnSidebarMenu: z.boolean().default(true),
@@ -98,6 +105,7 @@ const blog = defineCollection({
       name: z.string(), // post title (H1)
       pubDate: z.coerce.date(), // YYYY-MM-DD; a future date = scheduled (hidden until a build on/after it)
       draft: z.boolean().default(false), // true = never published, whatever the date
+      showDate: z.boolean().default(true), // false = the live post shows no date (Webflow item had none)
       titleTag: z.string().optional(), // SEO title (≤ 60 chars)
       metaDescription: z.string().optional(), // ≤ 160 chars
       postSummary: z.string().optional(), // card excerpt
@@ -120,6 +128,7 @@ const testimonials = defineCollection({
     z.object({
       name: z.string(),
       testimonial: z.string(),
+      order: z.number().optional(), // slider order
       image: image().optional(), // usage optional — slider/card render fine without one
       imageAltText: z.string().optional(),
     }),
@@ -139,7 +148,18 @@ const socialLinks = defineCollection({
   schema: z.object({
     icon: z.enum(SOCIAL_ICON_KEYS),
     link: z.string(),
+    order: z.number().optional(), // Webflow CMS list order
   }),
 });
 
-export const collections = { doctors, staff, serviceCategories, blogCategories, services, blog, socialLinks, testimonials };
+// Pop-up clinic calendar (Webflow "Schedule" collection): one entry per day,
+// each with one or more locations (rich text + Google Maps link).
+const schedule = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/schedule" }),
+  schema: z.object({
+    date: z.coerce.date(),
+    locations: z.array(z.object({ body: z.string(), mapUrl: z.string().optional() })).default([]),
+  }),
+});
+
+export const collections = { schedule, doctors, staff, serviceCategories, blogCategories, services, blog, socialLinks, testimonials };

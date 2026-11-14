@@ -1,0 +1,159 @@
+/*
+ * CITYVAX — site stylesheet (Webflow replica).
+ *
+ * This site is an exact replica of the client's live Webflow build
+ * (cityvax.com, an older V2-lineage vet template). site-webflow.css is that
+ * site's own stylesheet converted to the token contract:
+ *   - every color is a token (Tier 1 = the live Webflow "Base" collection;
+ *     other literals = the --wf-* replica tokens in tokens.css)
+ *   - Webflow's #w-node-* grid-placement ids became .w-node-* classes
+ *   - images are self-hosted under /images/site/
+ * Webflow's framework CSS (normalize + .w-* widgets) is vendor code and is
+ * served unchanged from public/css/webflow.css.
+ *
+ * Class names match the Webflow Designer 1:1, so a class found on the live
+ * site can be looked up here directly. Below the import: the live site's
+ * Project Settings → Custom Code, and replica-only runtime states.
+ */
+@import "./site-webflow.css";
+
+/* The live site's "Custom Icons" font is the agency IcoMoon font (identical file). */
+@font-face {
+  font-family: "Custom Icons";
+  src: url("/fonts/icomoon.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------------------------------------------------------------------------
+ * Site-wide custom code (Webflow: Project Settings → Custom Code, head)
+ * ------------------------------------------------------------------------ */
+html {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+/* Header mobile call button fix */
+.nav-call-desktop .button {
+  padding: 0.5em 0;
+  font-size: 1.125em;
+}
+.nav-actions-contact-mobile .button {
+  padding: 1em 1em;
+  font-size: 0.9em;
+}
+/* Paw bullets in rich text */
+.services-content-rt ul,
+.content-rt ul {
+  padding-left: 0.5em;
+  list-style: none;
+}
+.services-content-rt ul li,
+.content-rt ul li {
+  position: relative;
+  padding-left: 2em;
+  list-style: none;
+  vertical-align: top;
+  margin-top: 1em;
+  margin-bottom: 1em;
+}
+.services-content-rt ul li::before,
+.content-rt ul li::before {
+  content: url("/images/site/_template-bullet-paw.svg");
+  position: absolute;
+  top: -0.375em;
+  bottom: auto;
+  left: 0;
+  right: auto;
+  font-weight: bold;
+  font-size: 2em;
+  width: 0.6em;
+}
+.services-content-rt ul li:nth-child(odd)::before,
+.content-rt ul li:nth-child(odd)::before {
+  content: url("/images/site/_template-bullet-paw2.svg");
+}
+
+/* Google Translate "Select Language" pill (header embed) */
+.VIpgJd-ZVi9od-ORHb-OEVmcd {
+  display: none;
+}
+.goog-te-gadget-icon {
+  display: none !important;
+}
+#google_translate_element .goog-te-gadget-simple {
+  color: var(--white);
+  text-align: center;
+  background-color: var(--main);
+  border-radius: 2em;
+  justify-content: center;
+  align-items: center;
+  padding: 1em 0.5em;
+  font-weight: 500;
+  line-height: 1.125;
+  text-decoration: none;
+  display: flex;
+}
+#google_translate_element .goog-te-gadget-simple .VIpgJd-ZVi9od-xl07Ob-lTBxed {
+  color: var(--white);
+}
+
+/* Online Pharmacy pill (header embed) */
+.online-pharmacy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.5em 0.75em;
+  border: 1.5px solid var(--main);
+  border-radius: 2em;
+  background-color: transparent;
+  color: var(--main);
+  font-weight: 500;
+  font-size: 14px;
+  text-decoration: none;
+  transition: all var(--motion-duration-slow) ease;
+  white-space: nowrap;
+}
+.online-pharmacy-btn .rx-icon {
+  width: 16px;
+  height: auto;
+  filter: invert(10%) sepia(60%) saturate(2000%) hue-rotate(200deg) brightness(90%) contrast(90%);
+  transition: filter var(--motion-duration-slow) ease;
+}
+.online-pharmacy-btn:hover {
+  background-color: var(--cta);
+  color: var(--white);
+  border-color: var(--cta);
+}
+.online-pharmacy-btn:hover .rx-icon {
+  filter: brightness(0) invert(1);
+}
+/* Blinking border for the first 9 seconds (script in Header.astro) */
+.online-pharmacy-btn.blink-border {
+  animation: blink-border var(--motion-duration-blink) ease-in-out infinite;
+}
+@keyframes blink-border {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--wf-a60e2d4d);
+  }
+  50% {
+    box-shadow: 0 0 8px 3px var(--wf-a60e2d99);
+  }
+}
+
+/* UserWay accessibility button position (live custom code, before </body>) */
+body .uwy.userway_p1 .userway_buttons_wrapper {
+  top: auto !important;
+  right: auto !important;
+  left: 4.5em !important;
+  bottom: 1.25em !important;
+}
+@media only screen and (min-width: 200px) and (max-width: 991px) {
+  body .uwy.userway_p1 .userway_buttons_wrapper {
+    top: auto !important;
+    right: -2em !important;
+    left: auto !important;
+    bottom: 18px !important;
+  }
+}

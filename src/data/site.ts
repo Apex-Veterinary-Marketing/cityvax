@@ -76,36 +76,44 @@ export interface SiteInfo {
   businessSchemaType?: string | string[];
 }
 
-// Placeholder example data — replace during client intake. Kept non-empty
-// so components/pages have something real to render while the skeleton is
-// being built and reviewed.
+// CityVAX (Low Cost Pet Vaccinations), read from the live Webflow site
+// (cityvax.com, site 6409086089c2917eea8f0b76) on 2026-11-13. Email set by the
+// developer (admin@cityvax.com). The clinic has no fixed hours (pop-ups; see
+// the Schedule collection), so `hours` stays unset like on the live site.
 export const siteInfo: SiteInfo = {
-  practiceName: "[Practice Name]",
-  phoneNumber: "(000) 000-0000",
-  email: "hello@example.com",
-  address: "123 Main St",
-  addressLine2: "[City, ST 00000]",
-  bookingUrl: "/appointment-request",
-  bookingLabel: "Book Now",
-  cityState: "[City, ST]",
-  hours: "<p>Mon&ndash;Fri: 8am&ndash;6pm<br>Sat: 9am&ndash;1pm<br>Sun: Closed</p>",
-  // Exactly 160 characters — replace during client intake with real copy.
+  practiceName: "CityVAX (Low Cost Pet Vaccinations)",
+  phoneNumber: "(832) 281-0559", // shown on the live site
+  callTrackingNumber: "+18325588639", // Twilio tracking number: every tel: link dials this, never shown
+  email: "admin@cityvax.com", // practice email (forms, FAQ); the live FAQ still shows info@cityvax.com
+  // Pop-up clinics, no fixed street address. The live map is a city-level
+  // Houston embed, so it stays public (nothing private to hide).
+  mobileVet: true,
+  showStreetAddress: true,
+  addressLocality: "Houston",
+  addressRegion: "TX",
+  cityState: "Houston, TX",
+  serviceAreaOfCoverage: "Houston, Pasadena, League City, Sienna, Pearland, Clodine",
+  bookingUrl: "/general-information-request",
+  bookingLabel: "Contact Us",
+  mapEmbedLink:
+    "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d443088.87942003453!2d-95.40129145!3d29.81717795!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8640b8b4488d8501%3A0xca0d02def365053b!2sHouston%2C%20TX%2C%20USA!5e0!3m2!1sen!2sid!4v1680102165769!5m2!1sen!2sid",
+  googleReviewsLink: "https://g.page/r/CSczKeVJPcHDEBM/review",
+  facebookReviewsLink: "https://www.facebook.com/cityvax/reviews",
+  googleRating: 4.8, // the static rating on the live floating reviews pill
+  googleWidgetId: "ChIJ518Z--Y6nwcRJzMp5Uk9wcM", // Google place id used by the live reviews widget
+  businessDescription:
+    "CityVAX (Low Cost Pet Vaccinations) runs low-cost pop-up vaccination clinics for dogs and cats in Houston, TX, and surrounding communities.",
   footerAbout:
-    "[Practice Name] provides compassionate, high-quality veterinary care for dogs, cats, and other companion animals throughout [City, ST] and the surrounding area.",
-  // Example values — replace during client intake. Kept non-empty (same
-  // reasoning as the other placeholder fields above) so ReputationWidget's
-  // "leave a public review" stage actually has links to render instead of
-  // silently filtering all three out.
-  googleReviewsLink: "https://g.page/r/example/review",
-  facebookReviewsLink: "https://www.facebook.com/example/reviews",
-  yelpReviewLink: "https://www.yelp.com/biz/example",
-  googleRating: 4.8, // example value — matches the real V2 export's placeholder rating
-  googleReviewCount: 120, // example value only, not sourced from anywhere real
-  url: "https://example.com", // REPLACE with the real domain before launch — see the field comment above
-  // Placeholder mark + wordmark (scripts/generate-logo-placeholders.mjs) —
-  // proves Header's crossfade renders end-to-end. REPLACE both with the
-  // client's real logo files before launch (same public/ paths, or update
-  // these to point at new ones).
-  logoWhite: "/logo-white.svg",
-  logoColor: "/logo-color.svg",
+    "CityVAX (Low Cost Pet Vaccinations) proudly serves Houston, TX, and surrounding communities with low-cost pet vaccinations at pop-up clinics.",
+  url: "https://www.cityvax.com",
+  logoColor: "/images/site/Logo-Circle.jpg",
+  logoWhite: "/images/site/Logo-Circle.jpg",
+  businessSchemaType: "VeterinaryCare",
+};
+
+// Live-site links that aren't Practice Information fields.
+export const siteLinks = {
+  clientPortal: "https://petportal.vet/city-vax-low-cost-pet-vaccinations",
+  onlinePharmacy: "https://cityvaxlowcostpetvaccinations.ourvet.com/pet/",
+  agency: "http://veterinarymarketing.com/",
 };

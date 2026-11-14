@@ -1,96 +1,76 @@
 ---
-// CMS-powered blog post detail. Grounded in the real V2 export's
-// detail_blog.html: .page-header carries a post-metadata-wrapper (author +
-// date) alongside the title — PageHeaderBanner doesn't model that, so it's
-// page-specific markup layered under the banner, same approach the
-// doctor/staff detail pages take. Main image (.blog-img-mask-2), body
-// (.content-rt), and a "Our Latest Stories" BlogGrid of other posts all
-// have a direct real-markup counterpart.
-//
-// Schema: BlogPosting node per Skeleton-Build-Spec.md §9, author/publisher
-// linked by @id reference rather than duplicated — author resolves to the
-// doctor's own Person node from /doctors/[slug] (§4.3: blog.author →
-// doctors), publisher to the site's global Business node (§14 item 8).
-import { render } from "astro:content";
-import { Image } from "astro:assets";
+// Blog post: exact replica of the live cityvax.com Webflow "Blog Posts"
+// template (markup/classes 1:1, styles in src/styles/site.css): title, date
+// (slides up after 1.45s, live IX2), the post body, then "Our Latest Stories"
+// (the 3 newest posts, this one included and marked current, as on the live site).
+// Posts have no author in the CMS, so that (hidden) slot is omitted; the main
+// image is the post thumbnail when there is one, and undated posts show no date.
+import type { GetStaticPaths } from "astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import PageHeaderBanner from "../../components/PageHeaderBanner.astro";
-import BlogGrid from "../../components/BlogGrid.astro";
-import { getAllPosts, getPostBySlug } from "../../lib/data/blog";
-import { getDoctorBySlug } from "../../lib/data/doctors";
+import { getAllPosts, postHref } from "../../lib/data/blog";
+import { render } from "astro:content";
 
-export async function getStaticPaths() {
+export const getStaticPaths = (async () => {
   const posts = await getAllPosts();
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
-}
+}) satisfies GetStaticPaths;
 
 const { post } = Astro.props;
-const heading = post.data.titleTag || post.data.name;
-
 const { Content } = await render(post);
-// author (a doctor) is optional; authorName is the plain byline otherwise.
-const author = post.data.author ? await getDoctorBySlug(post.data.author.id) : undefined;
-
-const allPosts = await getAllPosts();
-const morePosts = allPosts.filter((p) => p.id !== post.id).slice(0, 3);
-
-const formattedDate = post.data.pubDate.toLocaleDateString("en-US", {
-  year: "numeric",
-  month: "long",
-  day: "numeric",
-});
-
-const graph = [
-  {
-    "@type": "BlogPosting",
-    "@id": "#article",
-    headline: heading,
-    description: post.data.metaDescription || post.data.postSummary || undefined,
-    datePublished: post.data.pubDate.toISOString(),
-    author: author ? { "@id": `/doctors/${author.id}#person` } : post.data.authorName ? { "@type": "Person", name: post.data.authorName } : { "@id": "#business" },
-    publisher: { "@id": "#business" },
-  },
-];
+const latest = (await getAllPosts()).slice(0, 3);
+const fmt = (d: Date) => d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+const here = postHref(post);
 ---
 
-<BaseLayout title={heading} description={post.data.metaDescription || post.data.postSummary} ogImage={post.data.postThumbnail} ogType="article" schemaGraph={graph}>
-  <PageHeaderBanner heading={post.data.name} />
-
-  <div class="blog-post-meta">
-    {author ? (
-      <span class="blog-post-meta__author">
-        Written by <a href={`/doctors/${author.id}`}>{author.data.shortName || author.data.name}</a>
-      </span>
-    ) : post.data.authorName && (
-      <span class="blog-post-meta__author">Written by {post.data.authorName}</span>
-    )}
-    <span class="blog-post-meta__date">{post.data.monthLabel || formattedDate}</span>
-  </div>
-
-  {post.data.postThumbnail && (
-    <div class="blog-post-image">
-      <Image src={post.data.postThumbnail} alt={post.data.thumbnailAlt || ""} class="blog-post-image__img" />
+<BaseLayout title={post.data.titleTag || post.data.name} titleTemplate="full" description={post.data.metaDescription || post.data.postSummary} ogType="article" contentClass="blog">
+  <div class="general-section">
+    <div class="container w-container">
+      <h1 class="text-center blog-title">{post.data.name}</h1>
+      <div class="post-metadata-wrapper" data-ix="up" data-ix-delay="1450">
+        <div class="author-wrapper hide">
+          <div class="author-text-block">
+            <div class="written-by"></div>
+            <a href="#" class="author"></a>
+          </div>
+        </div>
+        <div class="post-date">
+          <div></div>
+          {post.data.showDate ? <div>{fmt(post.data.pubDate)}</div> : <div class="w-dyn-bind-empty"></div>}
+        </div>
+      </div>
     </div>
-  )}
-
-  <div class="blog-post-body content-rt">
-    <Content />
   </div>
-
-  {morePosts.length > 0 && (
-    <section class="blog-post-more">
-      <h2 class="blog-post-more__heading">Our Latest Stories</h2>
-      <BlogGrid posts={morePosts} />
-    </section>
-  )}
+  <div class="general-section">
+    <div class="container w-container">{post.data.postThumbnail && <img src={post.data.postThumbnail.src} loading="lazy" alt={post.data.thumbnailAlt || ""} class="blog-main-image" />}</div>
+  </div>
+  <div class="general-section">
+    <div class="container container-narrow w-container">
+      <div class="content-rt w-richtext"><Content /></div>
+    </div>
+  </div>
+  <div class="filled-section main-soft">
+    <div class="container w-container">
+      <h2 class="display-2 text-center">Our Latest Stories</h2>
+      <div class="blog-posts mt-3 w-dyn-list">
+        <div role="list" class="grid-3 blog-grid-3 w-dyn-items">
+          {latest.map((p) => {
+            const href = postHref(p);
+            return (
+              <div role="listitem" class="blog-posts-card w-dyn-item">
+                <a href={href} aria-current={href === here ? "page" : undefined} class:list={["blog-post-wrapper w-inline-block", href === here && "w--current"]}>
+                  {p.data.postThumbnail && <img src={p.data.postThumbnail.src} loading="lazy" alt={p.data.thumbnailAlt || ""} class="blog-post-image blog-page-image" />}
+                  <div class="card-content">
+                    <div class="blog-post-date">{p.data.showDate ? fmt(p.data.pubDate) : ""}</div>
+                    <h2 class="blog-post-title">{p.data.name}</h2>
+                    <p>{p.data.postSummary}</p>
+                    <div class="read-more-wrap"><div class="read-more-link">Read More →</div></div>
+                  </div>
+                </a>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  </div>
 </BaseLayout>
-
-<style>
-  .blog-post-meta { max-width: var(--container-max-narrow); margin: var(--space-md) auto 0; padding: 0 var(--space-md); display: flex; gap: var(--space-md); align-items: center; flex-wrap: wrap; color: var(--text-muted); font-size: var(--font-size-sm); }
-  .blog-post-meta__author a { color: var(--main); }
-  .blog-post-image { max-width: var(--container-max); margin: var(--space-lg) auto; padding: 0 var(--space-md); }
-  .blog-post-image__img { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; border-radius: var(--radius-md); }
-  .blog-post-body { max-width: var(--container-max-narrow); margin-inline: auto; padding: var(--space-md); }
-  .blog-post-more { max-width: var(--container-max); margin-inline: auto; padding: var(--space-xl) var(--space-md); background: var(--solid-bg); }
-  .blog-post-more__heading { text-align: center; margin: 0 0 var(--space-lg); }
-</style>

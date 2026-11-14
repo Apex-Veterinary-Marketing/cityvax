@@ -1,25 +1,44 @@
 ---
-// Aggregates every service's FAQs into one site-wide FAQ page, since
-// Skeleton has no separate "site FAQs" collection — services already
-// model FAQs (content.config.ts: services.faqs) and that's the richest
-// source of real Q&A content a client will have. See Skeleton-Build-Spec.md
-// §10 ("LLM data" — favor Q&A-shaped content).
+// Exact replica of the live cityvax.com/faq page (Webflow). Markup ported 1:1 with
+// scripts/webflow-replica/port.mjs; styles in src/styles/site.css.
+// Accordions: live IX2 "Accordion Open/Close" (content shows/hides, icon turns 180° over 500ms).
+// The practice email is site.ts's (admin@cityvax.com); the live page still shows info@.
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeaderBanner from "../components/PageHeaderBanner.astro";
-import FaqAccordion from "../components/FaqAccordion.astro";
-import { getAllServices } from "../lib/data/services";
+import WfPageHeader from "../components/WfPageHeader.astro";
+import WfCtaSection from "../components/WfCtaSection.astro";
+import WfLocationSection from "../components/WfLocationSection.astro";
+import { getSiteInfo } from "../lib/data/site";
+import { phoneHref } from "../lib/utils/phone";
 
-const services = await getAllServices();
-const faqs = services.flatMap((s) => s.data.faqs);
+const site = await getSiteInfo();
+const tel = phoneHref(site);
+const mailto = `mailto:${site.email}`;
 ---
 
-<BaseLayout title="FAQs" description="Frequently asked questions.">
-  <PageHeaderBanner heading="Frequently Asked Questions" />
-  <div class="page-section">
-    <FaqAccordion faqs={faqs} />
-  </div>
+<BaseLayout title={"FAQ"} titleTemplate="full" description={""}>
+  <WfPageHeader title={"Frequently Asked Questions"} />
+  <div class="general-section"><div class="container w-container"><div class="grid-1 faq"><h3>Location &amp; Scheduling</h3><div class="accordion-trigger"><div class="accordion-header"><h2 class="accordion-title">Where are you located today?<br /></h2><div class="accordion-icon w-icon-dropdown-toggle"></div></div><div class="accordion-content"><div class="w-richtext"><p>Check out our <a href="/schedule-and-locations" target="_blank" class="link">schedule and locations</a> page!<br /></p></div></div></div><div class="accordion-trigger"><div class="accordion-header"><div class="accordion-icon w-icon-dropdown-toggle"></div><h2 class="accordion-title">Do I need to make an appointment, or can I just walk in?<br /></h2></div><div class="accordion-content"><div class="w-richtext"><p>No appointments needed; first come, first served!<br /></p></div></div></div><div class="accordion-trigger"><div class="accordion-header"><h2 class="accordion-title">What happens if it rains? Do you cancel outdoor clinics?<br /></h2><div class="accordion-icon w-icon-dropdown-toggle"></div></div><div class="accordion-content"><div class="w-richtext"><p>We will operate in the rain as long as we feel that our staff and clients can remain safe. We usually have at least one indoor option available to us at all times in case we have to make last minute adjustments. We encourage clients to check the website or to call us prior to coming to a clinic that may be affected by the rain.</p></div></div></div><div class="accordion-trigger"><div class="accordion-header"><h2 class="accordion-title">How long is the typical wait time at a pop-up event?<br /></h2><div class="accordion-icon w-icon-dropdown-toggle"></div></div><div class="accordion-content"><div class="w-richtext"><p>Wait times vary depending on the day and the location of a particular pop-up. We have instituted a buzzer system to ensure that you maintain your place in line and are tended to in a timely manner.<br /></p></div></div></div></div><div class="grid-1 faq"><h3>Services &amp; Pricing</h3><div class="accordion-trigger"><div class="accordion-header"><h2 class="accordion-title">What are your package prices for puppies/kittens vs. adult dogs/cats? <br /></h2><div class="accordion-icon w-icon-dropdown-toggle"></div></div><div class="accordion-content"><div class="w-richtext"><p>Check out our <a href="/services/pet-vaccinations-near-me" target="_blank" class="link">Vaccinations </a>page to learn more!</p></div></div></div><div class="accordion-trigger"><div class="accordion-header"><div class="accordion-icon w-icon-dropdown-toggle"></div><h2 class="accordion-title">Can I get a 3-year Rabies shot, or do you only offer 1-year?<br /></h2></div><div class="accordion-content"><div class="w-richtext"><p>At this time we offer the 1-year Rabies Vaccine</p></div></div></div><div class="accordion-trigger"><div class="accordion-header"><h2 class="accordion-title">Do you offer heartworm testing and prevention on-site?<br /></h2><div class="accordion-icon w-icon-dropdown-toggle"></div></div><div class="accordion-content"><div class="w-richtext"><p>Yes! <a href="/services/heartworm-testing" target="_blank" class="link">Heartworm testing</a> and <a href="/services/parasite-prevention-near-me" target="_blank" class="link">Parasite Prevention</a> is very crucial for maintaining your pet’s health!</p></div></div></div><div class="accordion-trigger"><div class="accordion-header"><h2 class="accordion-title">Do you provide microchipping? If so, is registration included?<br /></h2><div class="accordion-icon w-icon-dropdown-toggle"></div></div><div class="accordion-content"><div class="w-richtext"><p>Yes, we provide <a href="/services/microchipping-near-me" target="_blank" class="link">microchipping</a>; Registration is not included.</p></div></div></div><div class="accordion-trigger"><div class="accordion-header"><h2 class="accordion-title">Do you offer flea/tick medication, and can I buy it without an exam?<br /></h2><div class="accordion-icon w-icon-dropdown-toggle"></div></div><div class="accordion-content"><div class="w-richtext"><p>Yes, we must have a current and accurate weight of your pet on file in order for <a href="/services/parasite-prevention-near-me" target="_blank" class="link">parasite prevention</a> to be purchased.</p></div></div></div></div><div class="grid-1 faq"><h3>Records &amp; Requirements</h3><div class="accordion-trigger"><div class="accordion-header"><h2 class="accordion-title">How do I get a copy of my pet’s vaccine records for boarding or grooming?<br /></h2><div class="accordion-icon w-icon-dropdown-toggle"></div></div><div class="accordion-content"><div class="w-richtext"><p>Records are emailed to you directly within 24 hours of completing your visit. If not received, you may call us directly at <a href={tel} class="link">832-281-0559</a> or email us at <a href={mailto} class="link">{site.email}</a> to request vaccine records.</p></div></div></div><div class="accordion-trigger"><div class="accordion-header"><div class="accordion-icon w-icon-dropdown-toggle"></div><h2 class="accordion-title">Do I need to bring my pet&#x27;s previous medical records with me?<br /></h2></div><div class="accordion-content"><div class="w-richtext"><p>Previous medical records can be helpful in determining what vaccinations your pet needs. However, they are not required. </p></div></div></div><div class="accordion-trigger"><div class="accordion-header"><h2 class="accordion-title">What forms of payment do you accept?<br /></h2><div class="accordion-icon w-icon-dropdown-toggle"></div></div><div class="accordion-content"><div class="w-richtext"><p>On our page <a href="/how-our-low-cost-clinics-operate" target="_blank" class="link">“What to expect”</a> you’ll find that we accept MASTERCARD, VISA, AMEX, DISCOVER, DEBIT, APPLE PAY, and CASH.</p></div></div></div><div class="accordion-trigger"><div class="accordion-header"><h2 class="accordion-title">Can you send my records directly to my apartment complex or boarding facility?<br /></h2><div class="accordion-icon w-icon-dropdown-toggle"></div></div><div class="accordion-content"><div class="w-richtext"><p>Yes, this can be done upon a request.</p></div></div></div></div><div class="grid-1 faq"><h3>Pet Health &amp; Safety</h3><div class="accordion-trigger"><div class="accordion-header"><h2 class="accordion-title">Is my pet too young (or too old) for vaccinations? <br /></h2><div class="accordion-icon w-icon-dropdown-toggle"></div></div><div class="accordion-content"><div class="w-richtext"><p>Puppies and kittens can safely receive vaccines as early as 6 weeks of age.</p></div></div></div><div class="accordion-trigger"><div class="accordion-header"><div class="accordion-icon w-icon-dropdown-toggle"></div><h2 class="accordion-title">My pet has had a reaction to shots before; can they still be vaccinated at CityVAX?<br /></h2></div><div class="accordion-content"><div class="w-richtext"><p>If a pet has a history of an adverse reaction to a vaccine, we offer the option to receive an injectable antihistamine 10-15 minutes prior to the administration of the vaccine(s).</p></div></div></div><div class="accordion-trigger"><div class="accordion-header"><h2 class="accordion-title">What should I expect after the visit? (e.g., Is it normal for my dog to be sleepy?)<br /></h2><div class="accordion-icon w-icon-dropdown-toggle"></div></div><div class="accordion-content"><div class="w-richtext"><p>Lethargy is very common post-vaccination. However, you will be emailed a list of all possible post-vaccination signs and symptoms.<strong> </strong></p></div></div></div><div class="accordion-trigger"><div class="accordion-header"><h2 class="accordion-title">How should I restrain my pet?<br /></h2><div class="accordion-icon w-icon-dropdown-toggle"></div></div><div class="accordion-content"><div class="w-richtext"><p>All cats should be in a carrier; all dogs should be on a leash, or in a carrier for small dogs. </p></div></div></div></div><div class="grid-1 faq"><h3> Business Model</h3><div class="accordion-trigger"><div class="accordion-header"><h2 class="accordion-title">Why are your prices so much lower than a traditional vet?<br /></h2><div class="accordion-icon w-icon-dropdown-toggle"></div></div><div class="accordion-content"><div class="w-richtext"><p>Our goal is to make pet care affordable. By focusing on essential vaccinations and prevention while operating as a mobile service, we’re able to keep our costs low and pass those savings on to you while still providing safe, high quality care to your pet.</p></div></div></div><div class="accordion-trigger"><div class="accordion-header"><div class="accordion-icon w-icon-dropdown-toggle"></div><h2 class="accordion-title">Do you perform surgeries like spay/neuter at your mobile locations?<br /></h2></div><div class="accordion-content"><div class="w-richtext"><p>We do not currently perform surgeries.</p></div></div></div><div class="accordion-trigger"><div class="accordion-header"><h2 class="accordion-title">If my pet is sick, can you treat them at the pop-up?<br /></h2><div class="accordion-icon w-icon-dropdown-toggle"></div></div><div class="accordion-content"><div class="w-richtext"><p>No, we recommend that you contact a full service veterinary facility of your choice if there’s a need for. </p></div></div></div></div></div></div>
+  <WfCtaSection />
+  <WfLocationSection />
 </BaseLayout>
 
-<style>
-  .page-section { max-width: 48rem; margin-inline: auto; padding: var(--space-xl) var(--space-md); }
+<style is:global>
+  .accordion-trigger .accordion-content { display: none; }
+  .accordion-trigger.is-open .accordion-content { display: block; }
+  .accordion-trigger .accordion-icon { transition: transform var(--motion-duration-ix-hover) var(--motion-ease-webflow); }
+  .accordion-trigger.is-open .accordion-icon { transform: rotate(180deg); }
+  .accordion-trigger .accordion-header { cursor: pointer; }
 </style>
+
+<script>
+  document.querySelectorAll<HTMLElement>(".accordion-trigger").forEach((item) => {
+    const header = item.querySelector<HTMLElement>(".accordion-header");
+    if (!header) return;
+    header.setAttribute("role", "button");
+    header.setAttribute("tabindex", "0");
+    header.setAttribute("aria-expanded", "false");
+    const toggle = () => header.setAttribute("aria-expanded", String(item.classList.toggle("is-open")));
+    header.addEventListener("click", toggle);
+    header.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+  });
+</script>

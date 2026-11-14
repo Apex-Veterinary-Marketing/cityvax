@@ -1,99 +1,308 @@
 ---
-// Homepage. Not grounded in a staged real-markup reference (the V2
-// homepage export wasn't part of the files read for this build) — section
-// choice/order is a reasonable generic default (Hero → About Us → featured
-// services → Why Choose Us → testimonials → CTA → location), easy to
-// reorder per client. About Us added 2026-09-08, directly beneath Hero
-// per direct instruction. ReviewsBand no longer lives here — it's mounted
-// site-wide via Footer.astro (also 2026-09-08). Testimonials are
-// CMS-powered (testimonials collection, also 2026-09-08) rather than a
-// hardcoded prop array. See Skeleton-Build-Spec.md §5/§6.
+// Homepage: exact replica of the live cityvax.com homepage (Webflow). Section
+// order and markup follow the live page 1:1 (class names are the Webflow ones;
+// styles in src/styles/site.css):
+//   "Houston's Best" hero → military discount bar → intro + photo gallery →
+//   social icons → services (CMS, featured) → home doctor (CMS, showOnHome) →
+//   reviews slider (testimonials) → contact CTA band → call/visit + map →
+//   floating "See Our Reviews" button; the "Houston's Best" popup opens on load.
+// Live elements that are always hidden (old hero video, second gallery, hidden
+// buttons) are left out.
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Hero from "../components/Hero.astro";
-import Section from "../components/Section.astro";
-import ServiceGrid from "../components/ServiceGrid.astro";
-import FeatureSplit from "../components/FeatureSplit.astro";
-import TestimonialSlider from "../components/TestimonialSlider.astro";
-import CtaBand from "../components/CtaBand.astro";
-import LocationSection from "../components/LocationSection.astro";
-import BeforeYourVisit from "../components/BeforeYourVisit.astro";
-import { getFeaturedServices } from "../lib/data/services";
+import WfCtaSection from "../components/WfCtaSection.astro";
+import WfLocationSection from "../components/WfLocationSection.astro";
 import { getSiteInfo } from "../lib/data/site";
+import { getFeaturedServices } from "../lib/data/services";
+import { getHomeDoctors } from "../lib/data/doctors";
 import { getAllTestimonials } from "../lib/data/testimonials";
-import { visitTips } from "../data/visit-tips";
-import bannerGeneric from "../assets/banner-generic.png";
+import { getAllSocialLinks } from "../lib/data/socialLinks";
+import { phoneHref } from "../lib/utils/phone";
+import { SOCIAL_GLYPHS } from "../lib/icons/glyphs";
 
 const site = await getSiteInfo();
-const featuredServices = await getFeaturedServices();
-const testimonials = await getAllTestimonials();
+const byOrder = (a: any, b: any) => (a.data.order ?? 999) - (b.data.order ?? 999);
+const services = (await getFeaturedServices()).sort(byOrder);
+const doctors = await getHomeDoctors();
+const testimonials = (await getAllTestimonials()).sort(byOrder);
+const socials = (await getAllSocialLinks()).sort(byOrder);
+const tel = phoneHref(site);
+const city = site.cityState || "Houston, TX";
+const I = "/images/site/";
+
+// Office gallery (live: hand-placed lightbox grid). Only two of the ten live
+// lightbox links have an image attached (the others open nothing).
+const gallery = [
+  { node: "w-node-e18f3246-c010-6f66-7652-803f9a1024c4-9a1024c3", src: "exterior.jpg" },
+  { node: "w-node-e18f3246-c010-6f66-7652-803f9a1024c6-9a1024c3", src: "CityVax -17.jpg" },
+  { node: "w-node-e18f3246-c010-6f66-7652-803f9a1024c8-9a1024c3", src: "CityVax -22.jpg" },
+  { node: "w-node-e18f3246-c010-6f66-7652-803f9a1024ca-9a1024c3", src: "IMG_0007OPT.jpg" },
+  { node: "w-node-e18f3246-c010-6f66-7652-803f9a1024cc-9a1024c3", src: "CityVax -26.jpg" },
+  { node: "w-node-ec838d02-3c9a-6fbf-1989-43d8c6622085-9a1024c3", src: "IMG_0942.JPG", lightbox: true },
+  { node: "w-node-e18f3246-c010-6f66-7652-803f9a1024ce-9a1024c3", src: "CityVax -15.jpg" },
+  { node: "w-node-e18f3246-c010-6f66-7652-803f9a1024d0-9a1024c3", src: "IMG_2025OPT.jpg" },
+  { node: "w-node-e18f3246-c010-6f66-7652-803f9a1024d2-9a1024c3", src: "IMG_0286OPT.jpg" },
+  { node: "w-node-_8cb739f4-2e12-da8e-cb67-997f54377eb3-9a1024c3", src: "IMG_1314-OPT.jpg", lightbox: true, cls: "move-down" },
+];
 ---
 
-<BaseLayout title={`${site.practiceName} | Veterinary Care`} titleTemplate="full" description={`Compassionate veterinary care from ${site.practiceName}.`}>
-  <Hero
-    eyebrow="Welcome to"
-    heading={site.practiceName}
-    subheading="Compassionate, comprehensive care for every stage of your pet's life."
-    ctaText={site.bookingLabel || "Book Now"}
-    ctaHref={site.bookingUrl || "/contact-us"}
-    secondaryCtaText="Our Services"
-    secondaryCtaHref="/services"
-    image={bannerGeneric}
-  />
-
-  <div data-reveal>
-    <FeatureSplit heading="About Us" ctaText="Meet the Team" ctaHref="/meet-the-team">
-      <p>A short introduction to the practice goes here — replace with real client copy about who you are, how long you've served the area, and what pet owners can expect.</p>
-    </FeatureSplit>
-  </div>
-
-  {featuredServices.length > 0 && (
-    <div data-reveal>
-      <Section tone="soft">
-        <h2 class="home-heading">Our Services</h2>
-        <ServiceGrid services={featuredServices} />
-      </Section>
+<BaseLayout
+  title={`High-Quality Pet Vaccination Services in Houston, TX | ${site.practiceName}`}
+  titleTemplate="full"
+  description={`Did You Search For "Pet Vaccinations Near Me"? We've Got You Covered. ${site.practiceName} Has Quality Vet Care In Houston.`}
+  banner="home"
+>
+  <div class="hero">
+    <div class="hero-video-background-copy hp">
+      <div class="container-4 home hero w-container">
+        <div class="hero-content-4 hp">
+          <div class="cta-wrapper cta-wrapper-flex">
+            <div class="center-content colored-bg">
+              <h4 class="heading-4 small">Proud winners of Houston’s Best 2026 – Pet Services</h4>
+              <img src={`${I}Houston_Best_2026-removebg-preview.png`} alt="Houston's Best 2026 Gold Winner badge" class="image-14" />
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-  )}
-
-  <div data-reveal>
-    <FeatureSplit heading="Why Choose Us" ctaText="Our Services" ctaHref="/services" reverse>
-      <p>A short paragraph about the practice's approach to care goes here — replace with real client copy.</p>
-    </FeatureSplit>
   </div>
 
-  <div data-reveal>
-    <Section tone="soft">
-      <BeforeYourVisit tips={visitTips} />
-    </Section>
+  <div class="yellow-slidin">
+    <div class="container-4 w-container">
+      <div class="navbar-slidein-flex-2">
+        <p class="paragraph-2"><strong class="bold-text-5">Military and First Responder Discounts Available!! (a valid ID must be presented)</strong></p>
+      </div>
+    </div>
   </div>
 
-  <div data-reveal>
-    {/* dark tone, added with Section (2026-09-21) — proves the tone system's
-       heading/link contrast fix on a real page; also closes a real gap this
-       block had (every other home section has an intro heading, this
-       didn't). "alt" tone is Section's other dark option, meant for a
-       section with a real background image behind it — nothing on this
-       page needs that yet (see Plan.md item A4), so it isn't demoed here. */}
-    <Section tone="dark">
-      <h2 class="home-heading">What Our Clients Say</h2>
-      <TestimonialSlider
-        testimonials={testimonials.map((t) => ({
-          name: t.data.name,
-          testimonial: t.data.testimonial,
-          image: t.data.image,
-          imageAltText: t.data.imageAltText,
-        }))}
-      />
-    </Section>
+  <div class="general-section">
+    <div class="container w-container">
+      <div class="text-center">
+        <h2 class="display-2">Serving your COMMUNITY with COMPASSION<br />and CARE!</h2>
+        <div class="tagline">
+          {site.practiceName} proudly serves {city}, and surrounding communities. We take pride in providing our patients with the best care, doing everything in our hands for the health and safety of your four-legged friends. We work to make sure your pet is the healthiest they can be, and to reciprocate the unconditional love they give to us.&nbsp;
+        </div>
+      </div>
+      <div class="mt-2">
+        <div class="gallery-grid">
+          {gallery.map((g) => (
+            <a
+              href={g.lightbox ? `${I}${g.src}` : "#"}
+              data-lightbox={g.lightbox ? "Gallery" : undefined}
+              class:list={["office-gallery-lightbox w-inline-block w-lightbox", g.node]}
+              aria-label={g.lightbox ? "Open photo" : undefined}
+            >
+              <img src={`${I}${g.src}`} alt="" class:list={["office-gallery-thumbnail gallery", g.cls]} loading="lazy" />
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
   </div>
 
-  <CtaBand heading="Ready to schedule a visit?" />
+  <div>
+    <div class="container w-container">
+      <div class="home-social-wrapper">
+        <div class="w-dyn-list">
+          <div role="list" class="social-collection-list social-collection-list-home w-dyn-items">
+            {socials.map((s) => (
+              <div role="listitem" class="w-dyn-item">
+                <a rel="me nofollow noopener" href={s.data.link} target="_blank" class="social-icon-link w-inline-block" aria-label={s.data.icon}>
+                  <div class="social-icon ci-font" aria-hidden="true">{SOCIAL_GLYPHS[s.data.icon]}</div>
+                </a>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-  <div data-reveal>
-    <LocationSection />
+  <div class="deco-section"><div class="container w-container"></div></div>
+
+  <div class="filled-section overlay-image">
+    <div class="container full-container w-container">
+      <div class="text-center">
+        <h2 class="display-2 white-text">Our Services <span class="display-small">in {city}</span></h2>
+        <div class="mt-2 w-dyn-list">
+          <div role="list" class="grid-3 w-dyn-items">
+            {services.map((s) => (
+              <div role="listitem" class="featured-service-box w-dyn-item">
+                {s.data.serviceIcon && <img alt="" src={s.data.serviceIcon.src} class="graphic-icon featured-service-box-icon" />}
+                <h3 class="featured-service-heading">{s.data.featuredHeading || s.data.name}</h3>
+                <p class="featured-service-box-text">{s.data.featuredText}</p>
+                <div class="cti-wrapper"><a href={`/services/${s.id}`} class="button button-color-outline button-inline-block services-feature w-button">Learn More</a></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="general-section">
+    <div class="container w-container">
+      <div class="w-dyn-list">
+        <div role="list" class="w-dyn-items">
+          {doctors.map((d) => (
+            <div role="listitem" class="grid-2 w-dyn-item">
+              <div class="content-grid-wrapper w-node-_90fc006c-d2f2-99d6-614b-9e1bd7b17f24-3fe921c1">
+                <div class="display-2 doctor w-embed"><span class="notranslate"> {d.data.name} </span></div>
+                <div class="content-rt w-richtext" set:html={d.data.bioShort} />
+                <div id="Reviews-Section" class="cti-wrapper">
+                  <div class="inline-block">
+                    <a href="/meet-the-team" class="button button-color-outline w-inline-block"><div>More About&nbsp; </div><div>{d.data.shortName}</div></a>
+                  </div>
+                </div>
+              </div>
+              {d.data.mainImage && (
+                <img src={d.data.mainImage.src} alt={d.data.imageAltText || d.data.name} class="grid-image w-node-bcc7b420-5e5d-5151-e155-707f4c3ef12b-3fe921c1" loading="lazy" />
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="general-section">
+    <div class="w-layout-blockcontainer container w-container">
+      <h2 class="display-2 text-center" data-ix="left" data-ix-delay="200" data-ix-offset="10">Reviews</h2>
+      <div class="team-slider-wrapper w-slider" role="region" aria-roledescription="carousel" aria-label="Client reviews" data-slider>
+        <div class="mask w-slider-mask">
+          {testimonials.map((t, i) => (
+            <div class="team-slide-wrapper w-slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${testimonials.length}`}>
+              <div class="team-block">
+                <div class="team-block-info">
+                  <img src={`${I}quote-mark.svg`} alt="" class="testimonial-quote-icon" />
+                  <p class="team-member-text" set:html={t.data.testimonial} />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div class="team-slider-arrow w-slider-arrow-left" role="button" tabindex="0" aria-label="previous slide" data-slider-prev><div class="w-icon-slider-left"></div></div>
+        <div class="team-slider-arrow w-slider-arrow-right" role="button" tabindex="0" aria-label="next slide" data-slider-next><div class="w-icon-slider-right"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <WfCtaSection animate />
+
+  <WfLocationSection />
+  <div class="button-box">
+    <a href="#Reviews-Section" class="w-inline-block"><div class="floating-button"><div class="white-text bold">See Our Reviews</div></div></a>
+  </div>
+
+  <div slot="after-footer" class="modal-wrapper-image" role="dialog" aria-modal="true" aria-label="Houston's Best 2026" data-image-modal>
+    <div class="modal-3 show">
+      <img src={`${I}Popup Houston.jpeg`} alt="Thanks to you, we won! Houston's Best 2026 Gold Winner" class="image-15" />
+      <div class="modal-close-3" role="button" tabindex="0" aria-label="Close" data-image-modal-close>×</div>
+      <div class="mt-1-3 pop-up-image">
+        <div class="text-modal-image-2"></div>
+        <a href="#" class="button-11 button-inline-block w-button" data-image-modal-close>Continue to Website</a>
+      </div>
+    </div>
   </div>
 </BaseLayout>
 
-<style>
-  .home-heading { text-align: center; margin: 0 0 var(--space-lg); }
+<style is:global>
+  /* IX2 "Modal Image Show": the popup opens on page load (display:flex). */
+  .modal-wrapper-image[data-image-modal] { display: flex; }
+  .modal-wrapper-image[data-image-modal].is-closed { display: none; }
+  /* IX2 "Office Gallery Hover": the photo zooms to 112.5% (500ms). */
+  .office-gallery-lightbox .office-gallery-thumbnail { transition: transform var(--motion-duration-ix-hover) var(--motion-ease-webflow); }
+  .office-gallery-lightbox:hover .office-gallery-thumbnail { transform: scale(1.125); }
+  /* Webflow w-slider "slide" animation. */
+  .w-slider .w-slide { transition: transform var(--motion-duration-slide) var(--motion-ease-webflow); }
+  .w-slider .w-slide.no-anim { transition: none; }
 </style>
+
+<script>
+  // "Houston's Best" popup (live: shown on load; × or its button closes it).
+  const modal = document.querySelector<HTMLElement>("[data-image-modal]");
+  if (modal) {
+    modal.querySelectorAll<HTMLElement>("[data-image-modal-close]").forEach((el) => {
+      const close = (e: Event) => { e.preventDefault(); modal.classList.add("is-closed"); };
+      el.addEventListener("click", close);
+      el.addEventListener("keydown", (e) => { if ((e as KeyboardEvent).key === "Enter" || (e as KeyboardEvent).key === " ") close(e); });
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") modal.classList.add("is-closed"); });
+  }
+
+  // Reviews slider (live: Webflow w-slider, infinite, no autoplay, 500ms "ease",
+  // data-hide-arrows). Like webflow.js, slides are grouped into pages of what
+  // fits the mask (3 on desktop, 2 on tablet, 1 on phone) and each step moves to
+  // the next page's first slide; the left arrow is hidden on the first page and
+  // the right arrow on the last one. Swiping past either end wraps around,
+  // still sliding the same way.
+  document.querySelectorAll<HTMLElement>("[data-slider]").forEach((slider) => {
+    const mask = slider.querySelector<HTMLElement>(".w-slider-mask")!;
+    const slides = [...mask.querySelectorAll<HTMLElement>(".w-slide")];
+    const prev = slider.querySelector<HTMLElement>("[data-slider-prev]");
+    const next = slider.querySelector<HTMLElement>("[data-slider-next]");
+    let W = 0; // mask width
+    let pageX: number[] = []; // left edge of every page (its first slide)
+    let pageOf: number[] = []; // page index of every slide
+    let pages = 1;
+    let page = 0;
+    const set = (el: HTMLElement, x: number, anim: boolean) => {
+      el.classList.toggle("no-anim", !anim);
+      el.style.transform = `translateX(${x}px)`;
+    };
+    const left = (i: number) => slides[i].getBoundingClientRect().left - slides[0].getBoundingClientRect().left;
+    const sync = () => {
+      if (prev) prev.style.display = page === 0 ? "none" : "";
+      if (next) next.style.display = page === pages - 1 ? "none" : "";
+      slides.forEach((s, i) => s.setAttribute("aria-hidden", String(pageOf[i] !== page)));
+    };
+    const measure = () => {
+      slides.forEach((s) => set(s, 0, false));
+      W = mask.clientWidth;
+      pageX = [0];
+      pageOf = slides.map((s, i) => {
+        if (i && left(i) + s.getBoundingClientRect().width > pageX[pageX.length - 1] + W + 1) pageX.push(left(i));
+        return pageX.length - 1;
+      });
+      pages = pageX.length;
+      page = Math.min(page, pages - 1);
+      slides.forEach((s) => set(s, -pageX[page], false));
+      sync();
+    };
+    let busy = false;
+    const go = (dir: 1 | -1) => {
+      if (busy || pages < 2) return;
+      const to = (page + dir + pages) % pages;
+      const wrap = (dir === 1 && page === pages - 1) || (dir === -1 && page === 0);
+      if (!wrap) {
+        slides.forEach((s) => set(s, -pageX[to], true));
+      } else {
+        // Park the incoming page one mask width beyond the outgoing one, slide, then settle.
+        slides.forEach((s, i) => { if (pageOf[i] === to) set(s, -pageX[to] + dir * W, false); });
+        void mask.offsetWidth;
+        slides.forEach((s, i) => set(s, pageOf[i] === to ? -pageX[to] : -pageX[page] - dir * W, true));
+        busy = true;
+        setTimeout(() => { slides.forEach((s) => set(s, -pageX[to], false)); busy = false; }, 520);
+      }
+      page = to;
+      sync();
+    };
+    const bind = (sel: string, dir: 1 | -1) => {
+      const el = slider.querySelector<HTMLElement>(sel);
+      el?.addEventListener("click", () => go(dir));
+      el?.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(dir); } });
+    };
+    bind("[data-slider-prev]", -1);
+    bind("[data-slider-next]", 1);
+    let x0: number | null = null;
+    slider.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    slider.addEventListener("touchend", (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+      x0 = null;
+    });
+    measure();
+    let rt: number | undefined;
+    window.addEventListener("resize", () => { clearTimeout(rt); rt = window.setTimeout(measure, 100); });
+  });
+</script>

@@ -63,4 +63,21 @@ export default defineConfig({
   // sitemap() lists every route; singleSitemap turns that into /sitemap.xml,
   // which robots.txt (src/pages/robots.txt.ts) points to.
   integrations: [sitemap(), singleSitemap],
+  // Old cityvax.com (Webflow) URLs that changed. /blog?3466fc2e_page=N keeps
+  // working as-is (src/pages/blog/index.astro reads the query string).
+  redirects: {
+    // Set to draft on Webflow (Nov 2026) but still linked from the mobile
+    // callbar; its contact form lives on the General Information Request page.
+    "/contact-us": "/general-information-request",
+    // Webflow template placeholders (staff "[STAFF]" lorem ipsum, template
+    // service/blog categories) were published on Webflow but are not part of
+    // the new site.
+    "/staff/staff": "/meet-the-team",
+    "/staff/staff2": "/meet-the-team",
+    "/staff/staff3": "/meet-the-team",
+    "/services-categories/general": "/services",
+    "/services-categories/dental-care": "/services",
+    "/services-categories/surgery": "/services",
+    "/blog-categories/category-1": "/blog",
+  },
 });

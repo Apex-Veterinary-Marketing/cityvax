@@ -1,169 +1,260 @@
 ---
-// Generalized from the real V2 Webflow export's footer.html: accordion
-// columns (native <details>/<summary>, zero JS) that collapse only on
-// mobile.
-//
-// Restructured 2026-09-17 back toward the real export's actual 5-column
-// layout (About us / Services / Dental Care / Surgery / Resources) —
-// previously Skeleton had generalized Dental/Surgery away into one
-// dynamic "Services" column (see git history); direct instruction to
-// restore the dedicated per-category columns. Dental/Surgery are matched
-// by category id ("dental"/"surgery" — Skeleton's own example category
-// slugs, the same ones services-categories/[slug].astro already routes
-// on) rather than hardcoded names, and each column disappears gracefully
-// if a client doesn't have that category (getServiceCategoryBySlug
-// returns undefined) — same "only render what's configured" pattern as
-// ReputationWidget's review links. "Services" (general) lists every
-// service NOT in Dental or Surgery, so a client's Wellness Care (or any
-// future third category) still surfaces somewhere.
-//
-// About Us column also absorbed what used to be its own "Follow Us"
-// column — logo, ~160-char footerAbout blurb, the existing About Us
-// links, then the social icons — direct instruction, freeing up the
-// column slot the Dental/Surgery split needed.
+// Sitewide footer: exact replica of the live cityvax.com Webflow footer
+// (markup/classes 1:1, styles in src/styles/site.css), plus the fixed widgets
+// the live site renders inside it: the mobile callbar, the "How'd we do?"
+// review popup (RM widget), and the floating Google reviews pill.
+// Elements the live footer carries but never shows (hidden widget variants,
+// unused modals) are left out.
+// The popup's "What can we improve?" step is Gravity Forms form 866 on the
+// agency onboarding site (loaded the first time that step opens; auto-height in
+// WebflowInteractions) — the live Webflow version posted to Webflow's form backend.
 import { getSiteInfo } from "../lib/data/site";
-import { getServiceCategoryBySlug } from "../lib/data/serviceCategories";
-import { getAllServices, getServicesByCategory } from "../lib/data/services";
+import { siteLinks } from "../data/site";
+import { getAllServices } from "../lib/data/services";
 import { getAllSocialLinks } from "../lib/data/socialLinks";
-import { SOCIAL_ICON_CLASSES, SOCIAL_LABELS } from "../lib/icons/social";
-import { BLOG_BASE } from "../lib/data/blog";
-import ReviewsBand from "./ReviewsBand.astro";
+import { phoneHref } from "../lib/utils/phone";
+import { SOCIAL_GLYPHS } from "../lib/icons/glyphs";
 
 const site = await getSiteInfo();
-const socialLinks = await getAllSocialLinks();
-const year = new Date().getFullYear();
-
-const DEDICATED_CATEGORY_IDS = ["dental", "surgery"];
-const [dentalCategory, surgeryCategory] = await Promise.all(
-  DEDICATED_CATEGORY_IDS.map((id) => getServiceCategoryBySlug(id))
-);
-const [dentalServices, surgeryServices, allServices] = await Promise.all([
-  dentalCategory ? getServicesByCategory("dental") : Promise.resolve([]),
-  surgeryCategory ? getServicesByCategory("surgery") : Promise.resolve([]),
-  getAllServices(),
-]);
-const generalServices = allServices.filter(
-  (service) => !service.data.serviceCategory.some((ref) => DEDICATED_CATEGORY_IDS.includes(ref.id))
-);
+const services = (await getAllServices()).sort((a, b) => (a.data.footerOrder ?? 999) - (b.data.footerOrder ?? 999));
+const socials = (await getAllSocialLinks()).sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
+const googleSocial = socials.find((s) => s.data.icon === "google");
+const facebookReviews = site.facebookReviewsLink;
+const tel = phoneHref(site);
+const I = "/images/site/";
+const FEEDBACK_FORM_SRC = "https://onboarding.apexveterinarymarketing.com/gfembed/?f=866";
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 ---
 
-<footer class="footer">
-  {/* Fixed-position floating pill (desktop only) — not in-flow footer content, see ReviewsBand.astro. */}
-  <ReviewsBand />
-
-  <div class="footer__grid">
-    <details class="footer__column footer__column--about" open>
-      <summary class="footer__column-title">About Us</summary>
-      <div class="footer__about">
-        {site.logoWhite || site.logoColor ? (
-          <img class="footer__logo" src={site.logoWhite || site.logoColor} alt={site.practiceName} />
-        ) : (
-          <span class="footer__logo-text">{site.practiceName}</span>
-        )}
-        {site.footerAbout && <p class="footer__about-text">{site.footerAbout}</p>}
-        <ul class="footer__link-list">
-          <li><a href="/meet-the-team">Meet the Team</a></li>
-          <li><button type="button" class="footer__link-button" data-modal-target="reputation-widget">How'd We Do?</button></li>
-          <li><a href="/photo-gallery">Photo Gallery</a></li>
-        </ul>
-        <div class="footer__social-icons">
-          {socialLinks.map((social) => (
-            <a
-              class="footer__social-icon"
-              href={social.data.link}
-              aria-label={SOCIAL_LABELS[social.data.icon]}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <i class={SOCIAL_ICON_CLASSES[social.data.icon]} aria-hidden="true"></i>
-            </a>
-          ))}
+<div class="footer">
+  <div class="container w-container">
+    <div class="footer-grid">
+      <div class="footer-box w-node-_8f69be52-3f32-ea1f-e88d-83922ee4d40f-2ee4d40c">
+        <div class="footer-heading">About Us</div>
+        <div class="footer-links-wrapper">
+          <a href="/meet-the-team" aria-current={path === "/meet-the-team" ? "page" : undefined} class:list={["footer-link", path === "/meet-the-team" && "w--current"]}>Meet the Team</a><a href="/photo-gallery" aria-current={path === "/photo-gallery" ? "page" : undefined} class:list={["footer-link", path === "/photo-gallery" && "w--current"]}>Photo Gallery</a><a href="/faq" aria-current={path === "/faq" ? "page" : undefined} class:list={["footer-link", path === "/faq" && "w--current"]}>FAQ</a><a href="#" class="footer-link rm-trigger">How'd we do?</a>
         </div>
       </div>
-    </details>
-
-    <details class="footer__column" open>
-      <summary class="footer__column-title">Services</summary>
-      <ul class="footer__link-list">
-        {generalServices.map((service) => (
-          <li><a href={`/services/${service.id}`}>{service.data.customName || service.data.name}</a></li>
-        ))}
-        <li><a href="/services"><strong>All Services</strong></a></li>
-      </ul>
-    </details>
-
-    {dentalCategory && (
-      <details class="footer__column" open>
-        <summary class="footer__column-title">{dentalCategory.data.name}</summary>
-        <ul class="footer__link-list">
-          {dentalServices.map((service) => (
-            <li><a href={`/services/${service.id}`}>{service.data.customName || service.data.name}</a></li>
-          ))}
-        </ul>
-      </details>
-    )}
-
-    {surgeryCategory && (
-      <details class="footer__column" open>
-        <summary class="footer__column-title">{surgeryCategory.data.name}</summary>
-        <ul class="footer__link-list">
-          {surgeryServices.map((service) => (
-            <li><a href={`/services/${service.id}`}>{service.data.customName || service.data.name}</a></li>
-          ))}
-        </ul>
-      </details>
-    )}
-
-    <details class="footer__column" open>
-      <summary class="footer__column-title">Resources</summary>
-      <ul class="footer__link-list">
-        <li><a href="/faq">FAQs</a></li>
-        <li><a href="/online-forms">Online Forms</a></li>
-        <li><a href={BLOG_BASE}>Our Blog</a></li>
-        <li><a href="/privacy-policy">Privacy Policy</a></li>
-        <li><a href="/terms-of-use">Terms of Use</a></li>
-      </ul>
-    </details>
+      <div class="footer-box w-node-_8f69be52-3f32-ea1f-e88d-83922ee4d417-2ee4d40c">
+        <div class="footer-heading">Services</div>
+        <div class="w-dyn-list">
+          <div role="list" class="footer-links-wrapper w-dyn-items">
+            {services.map((s) => (
+              <div role="listitem" class="w-dyn-item">
+                <a href={`/services/${s.id}`} aria-current={path === `/services/${s.id}` ? "page" : undefined} class:list={["footer-link w-inline-block", path === `/services/${s.id}` && "w--current"]}><div>{s.data.customName || s.data.name}</div></a>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div class="footer-box w-node-a2dc5630-69f1-883b-8e07-f45eed807d75-2ee4d40c">
+        <div class="footer-heading">Resources</div>
+        <div class="footer-links-wrapper">
+          <a href={siteLinks.clientPortal} target="_blank" rel="noopener" class="footer-link">Client Portal</a><a href="/blog" aria-current={path === "/blog" ? "page" : undefined} class:list={["footer-link", path === "/blog" && "w--current"]}>Blog</a>
+        </div>
+      </div>
+      <div class="footer-box w-node-_8f69be52-3f32-ea1f-e88d-83922ee4d423-2ee4d40c"><div class="footer-links-wrapper"></div></div>
+      <div class="footer-box w-node-_8f69be52-3f32-ea1f-e88d-83922ee4d429-2ee4d40c"></div>
+      <div class="footer-box w-node-_8f69be52-3f32-ea1f-e88d-83922ee4d431-2ee4d40c">
+        <div class="footer-social-wrapper">
+          <div class="w-dyn-list">
+            <div role="list" class="social-collection-list social-collection-list-footer w-dyn-items">
+              {socials.map((s) => (
+                <div role="listitem" class="w-dyn-item">
+                  <a rel="me nofollow noopener" href={s.data.link} target="_blank" class="social-icon-link w-inline-block" aria-label={s.data.icon}>
+                    <div class="social-icon ci-font" aria-hidden="true">{SOCIAL_GLYPHS[s.data.icon]}</div>
+                  </a>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="w-dyn-list"><div role="list" class="w-dyn-items"><div role="listitem" class="w-dyn-item">
+        <div class="footer_practice">
+          <div>©</div>
+          <div>{site.practiceName}</div>
+        </div>
+      </div></div></div>
+      <div class="footer-signature-wrapper">
+        Made with love <span class="footer-signature ci-font" aria-hidden="true">{""}</span> <a href={siteLinks.agency} target="_blank" rel="noopener" class="link-marketing-site">BY VETERINARY MARKETING</a>
+      </div>
+    </div>
   </div>
 
-  <div class="footer__bottom">
-    <p class="footer__copyright">&copy; {year} {site.practiceName}. All rights reserved.</p>
-    <a class="footer__signature" href="https://veterinarymarketing.com/" target="_blank" rel="noopener noreferrer">
-      Made with &hearts; by Veterinary Marketing
+  <div class="callbar grid">
+    <div class="call-bar-item-wrapper">
+      <a href="/meet-the-team" aria-current={path === "/meet-the-team" ? "page" : undefined} class:list={["callbar-link no-width w-inline-block", path === "/meet-the-team" && "w--current"]}>
+        <div class="callbar-link-box">
+          <img src={`${I}about.svg`} alt="About Us" class="callbar-icon-image" />
+          <p class="callbar-text">Our<br />Team</p>
+        </div>
+      </a>
+    </div>
+    <div class="call-bar-item-wrapper">
+      <div class="callbar-link no-width"><a href={tel} class="callbar-phone" aria-label={`Call ${site.phoneNumber}`}></a></div>
+    </div>
+    <div class="call-bar-item-wrapper">
+      <a href="/general-information-request" aria-current={path === "/general-information-request" ? "page" : undefined} class:list={["callbar-link no-width w-inline-block", path === "/general-information-request" && "w--current"]}>
+        <div class="callbar-link-box open-modal-contact">
+          <img src={`${I}map-pin.svg`} alt="Contact Us" class="callbar-icon-image" />
+          <p class="callbar-text">Contact<br />Us</p>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <div class="rm-widget" data-rm>
+    <div class="rm-wrapper main" data-rm-wrapper role="dialog" aria-modal="true" aria-label="Tell us how we are doing">
+      <div class="rm-modal main">
+        <div class="close" role="button" tabindex="0" aria-label="Close" data-rm-close>×</div>
+        <img src={`${I}puppy-1.png`} alt="" class="rm-pet neutral" data-rm-pet="neutral" /><img src={`${I}puppy-neutral.png`} alt="Pug Happy" class="rm-pet happy" data-rm-pet="happy" /><img src={`${I}puppy-sad.png`} alt="Pug Sad" class="rm-pet sad" data-rm-pet="sad" />
+        <div class="rm-modal-wrapper">
+          <div class="rm-content _1" data-rm-stage="1">
+            <div class="rm-content-wrapper">
+              <div class="rm-modal-header"><h2 class="rm-title">Tell us how we are doing?</h2></div>
+              <div class="rm-options-flex">
+                <div class="rm-options-column-half">
+                  <a href="#" class="rm-options-link-block like w-inline-block" data-rm-go="2">
+                    <img src={`${I}paw-like.svg`} alt="Like" class="rm-options-image" />
+                    <div class="rm-options-description">Like</div>
+                    <img src={`${I}like-hand.svg`} alt="" class="rm-option-deco-1" /><img src={`${I}like-heart.svg`} alt="" class="rm-option-deco-2" /><img src={`${I}like-star.svg`} alt="" class="rm-option-deco-3" />
+                  </a>
+                </div>
+                <div class="rm-options-column-half">
+                  <a href="#" class="rm-options-link-block dislike w-inline-block" data-rm-go="3">
+                    <img src={`${I}paw-dislike.svg`} alt="Dislike" class="rm-options-image" /><img src={`${I}dislike-cross.svg`} alt="" class="rm-option-deco-3" /><img src={`${I}dislike-sad.svg`} alt="" class="rm-option-deco-2" /><img src={`${I}dislike-hand.svg`} alt="" class="rm-option-deco-1" />
+                    <div class="rm-options-description">Dislike</div>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="rm-content _2" data-rm-stage="2">
+            <div class="rm-content-wrapper">
+              <div class="rm-modal-header">
+                <h2 class="rm-title">Thank You Hooman!!</h2>
+                <div class="rm-tagline">Can you please be more specific and leave us a review on your preferred platform.</div>
+              </div>
+              <div class="rm-options-flex">
+                {googleSocial && (
+                  <div class="rm-options-column-third">
+                    <a rel="me nofollow noopener" href={googleSocial.data.link} target="_blank" class="rm-social-link-block w-inline-block">
+                      <div class="rm-social-icon-wrapper"><img src={`${I}google-white.svg`} alt="Google" class="rm-social-icon" /></div>
+                      <div class="rm-options-description small">Leave a review on <strong>Google →</strong></div>
+                    </a>
+                  </div>
+                )}
+                {facebookReviews && (
+                  <div class="rm-options-column-third">
+                    <a rel="me nofollow noopener" href={facebookReviews} target="_blank" class="rm-social-link-block w-inline-block">
+                      <div class="rm-social-icon-wrapper facebook"><img src={`${I}facebook-white.svg`} alt="Facebook" class="rm-social-icon" /></div>
+                      <div class="rm-options-description small">Leave a review on <strong>Facebook →</strong></div>
+                    </a>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+          <div class="rm-content _3" data-rm-stage="3">
+            <div class="rm-content-wrapper">
+              <div class="rm-modal-header">
+                <h2 class="rm-title">What Can We Improve?</h2>
+                <div class="rm-tagline">Please tell us what we can improve. We love to hear from our clients. Please let us know if there are any areas that you think we could improve upon.</div>
+              </div>
+              <div class="rm-gf-embed">
+                <iframe data-src={FEEDBACK_FORM_SRC} width="100%" height="420" frameborder="0" class="gfiframe" title="What can we improve? feedback form" data-rm-form></iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="rm-elements"><a href="#" class="rm-trigger w-button">How Did We Do ?</a></div>
+  </div>
+
+  {site.googleReviewsLink && (
+    <a href={site.googleReviewsLink} target="_blank" rel="noopener" class="google-reviews-widget-2 w-inline-block">
+      <img alt="" src={`${I}5c196d97e585170c8abc6aa4_google icon.png`} class="grw-google" />
+      <div class="w-embed w-script"><div id="reviews-container" data-gmb-id={site.googleWidgetId}></div></div>
+      <div class="review-box-rating">{site.googleRating?.toFixed(1)} ★★★★★</div>
+      <div class="grw-text">Our Reviews</div>
     </a>
-  </div>
-</footer>
+  )}
+</div>
 
-<style>
-  .footer { background: var(--footer-bg); color: var(--footer-text); padding-block-start: var(--space-xl); }
-  .footer__grid { max-width: var(--container-max); margin-inline: auto; padding-inline: var(--space-md); display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--space-lg); }
-  .footer__column { border-block-end: 1px solid var(--footer-border); padding-block-end: var(--space-sm); }
-  .footer__column-title { font-weight: 600; font-size: var(--font-size-md); color: var(--footer-heading); cursor: default; padding-block: var(--space-xs); }
-  .footer__link-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-xs); margin-block-start: var(--space-sm); }
-  .footer__link-list a, .footer__link-button { color: inherit; text-decoration: none; background: none; border: 0; font: inherit; padding: 0; text-align: start; cursor: pointer; }
-  .footer__link-list a:hover, .footer__link-button:hover { text-decoration: underline; }
-
-  .footer__about { display: flex; flex-direction: column; gap: var(--space-sm); margin-block-start: var(--space-sm); }
-  .footer__logo { max-width: 9rem; max-height: 3rem; width: auto; height: auto; object-fit: contain; }
-  .footer__logo-text { font-weight: 700; font-size: 1.1rem; color: var(--footer-heading); }
-  .footer__about-text { margin: 0; font-size: var(--font-size-sm); opacity: 0.85; line-height: 1.5; }
-  .footer__about .footer__link-list { margin-block-start: 0; }
-
-  .footer__social-icons { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
-  .footer__social-icon { color: inherit; display: inline-flex; font-size: 1.4rem; opacity: 0.85; }
-  .footer__social-icon:hover { opacity: 1; }
-
-  .footer__bottom { max-width: var(--container-max); margin-inline: auto; padding: var(--space-lg) var(--space-md); margin-block-start: var(--space-lg); border-block-start: 1px solid var(--footer-border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); font-size: var(--font-size-sm); }
-  .footer__signature { color: inherit; opacity: 0.8; text-decoration: none; }
-
-  @media (min-width: 900px) {
-    .footer__column summary { pointer-events: none; }
-    .footer__column summary::marker,
-    .footer__column summary::-webkit-details-marker { display: none; content: ""; }
-  }
-
-  @media (max-width: 899px) {
-    .footer__grid { grid-template-columns: 1fr; }
-    .footer__column-title { cursor: pointer; }
-  }
+<style is:global>
+  /* RM widget (live IX2 "RM Open"/"RM close"/"RM Like Select"/"RM Dislike"):
+     wrapper fades in, modal settles; stages and pets swap by display. */
+  .rm-wrapper.main.is-open { display: flex; animation: motion-fade-in var(--motion-duration-ix-hover) var(--motion-ease-webflow); }
+  .rm-wrapper.main.is-open .rm-modal.main { animation: motion-pop var(--motion-duration-slow) var(--motion-ease-webflow); }
+  [data-rm] .rm-modal-wrapper .rm-content { display: none; }
+  [data-rm] .rm-modal-wrapper .rm-content.is-active { display: flex; }
+  [data-rm] .rm-modal .rm-pet { display: none; }
+  [data-rm] .rm-modal .rm-pet.is-active { display: inline-block; }
+  [data-rm] .close { cursor: pointer; }
+  /* Gravity Forms iframe inside the modal: full width of the content column. */
+  [data-rm] .rm-gf-embed { width: 100%; }
+  [data-rm] .rm-gf-embed iframe { display: block; width: 100%; border: 0; }
+  /* "RM Hover": paw grows, deco icons fly in; "RM Social Hover": icon grows. */
+  [data-rm] .rm-options-image,
+  [data-rm] .rm-social-icon-wrapper { transition: transform var(--motion-duration-base) var(--motion-ease); }
+  [data-rm] .rm-options-link-block:hover .rm-options-image,
+  [data-rm] .rm-social-link-block:hover .rm-social-icon-wrapper { transform: scale(1.1); }
+  [data-rm] [class^="rm-option-deco-"] { opacity: 0; transition: opacity var(--motion-duration-base) var(--motion-ease), transform var(--motion-duration-base) var(--motion-ease); }
+  [data-rm] .rm-option-deco-1 { transform: translate(48px, 40px); }
+  [data-rm] .rm-option-deco-2 { transform: translate(48px, 0); }
+  [data-rm] .rm-option-deco-3 { transform: translate(48px, -32px); }
+  [data-rm] .rm-options-link-block:hover [class^="rm-option-deco-"] { opacity: 1; transform: none; }
 </style>
+
+<script>
+  // Floating Google reviews pill: the agency widget returns the live rating HTML
+  // (same request as the live custom-code embed).
+  const reviews = document.getElementById("reviews-container");
+  const gmbID = reviews?.dataset.gmbId;
+  if (reviews && gmbID) {
+    fetch(`https://vetmarketing.googlewidget.com/api/reviews/${gmbID}`)
+      .then((r) => r.text())
+      .then((html) => { reviews.innerHTML = html; })
+      .catch(() => {});
+  }
+
+  // RM ("How'd we do?") popup.
+  const root = document.querySelector<HTMLElement>("[data-rm]");
+  if (root) {
+    const wrapper = root.querySelector<HTMLElement>("[data-rm-wrapper]")!;
+    const stage = (n: string) => {
+      root.querySelectorAll<HTMLElement>("[data-rm-stage]").forEach((s) => s.classList.toggle("is-active", s.dataset.rmStage === n));
+      const pet = n === "2" ? "happy" : n === "3" ? "sad" : "neutral";
+      root.querySelectorAll<HTMLElement>("[data-rm-pet]").forEach((p) => p.classList.toggle("is-active", p.dataset.rmPet === pet));
+      // Load the feedback form the first time its step opens (not on every page view).
+      const form = root.querySelector<HTMLIFrameElement>("[data-rm-form]");
+      if (n === "3" && form && !form.getAttribute("src")) form.src = form.dataset.src!;
+    };
+    let lastFocus: Element | null = null;
+    const open = () => {
+      lastFocus = document.activeElement;
+      stage("1");
+      wrapper.classList.add("is-open");
+      root.querySelector<HTMLElement>("[data-rm-close]")?.focus();
+    };
+    const close = () => {
+      wrapper.classList.remove("is-open");
+      (lastFocus as HTMLElement | null)?.focus?.();
+    };
+    stage("1");
+    document.addEventListener("click", (e) => {
+      const t = (e.target as Element).closest(".rm-trigger");
+      if (t) { e.preventDefault(); open(); }
+    });
+    root.querySelectorAll<HTMLElement>("[data-rm-go]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); stage(a.dataset.rmGo!); }));
+    const closeBtn = root.querySelector<HTMLElement>("[data-rm-close]")!;
+    closeBtn.addEventListener("click", close);
+    closeBtn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); close(); } });
+    wrapper.addEventListener("click", (e) => { if (e.target === wrapper) close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && wrapper.classList.contains("is-open")) close(); });
+  }
+</script>

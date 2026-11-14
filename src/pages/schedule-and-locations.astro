@@ -1,0 +1,61 @@
+---
+// Exact replica of the live cityvax.com/schedule-and-locations page (Webflow).
+// The clinic calendar is the Schedule collection (src/content/schedule/, one
+// file per day): each day is a .location-box with every location's rich text
+// followed by its "View Map" / "Add To Calendar" buttons, like the live CMS list.
+// As on the live site, days before the current month are hidden in the browser
+// (live custom code), and the header shows the Instant Rebate banner.
+// The live page also carries a hidden Storepoint map embed; it is never shown,
+// so it is left out.
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import WfPageHeader from "../components/WfPageHeader.astro";
+import WfCtaSection from "../components/WfCtaSection.astro";
+import WfLocationSection from "../components/WfLocationSection.astro";
+
+const days = (await getCollection("schedule")).sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
+const calendarUrl = "https://calendar.google.com/calendar/u/0/r/eventedit?state=%5Bnull%2Cnull%2Cnull%2Cnull%2C%5B13%5D%5D";
+const label = (d: Date) => d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+---
+
+<BaseLayout
+  title="Schedule and Locations"
+  titleTemplate="full"
+  description={`Searching for a "pet vaccinations near me"?  CityVAX (Low Cost Pet Vaccinations) In Houston, TX, Strives To Provide You With A Variety Of Forms That Can Simplify Caring For Your Pet.`}
+  banner="rebate"
+>
+  <WfPageHeader title="Schedule and Locations" />
+  <div class="general-section">
+    <div class="w-layout-blockcontainer container w-container">
+      <div class="w-dyn-list">
+        <div role="list" class="w-dyn-items">
+          {days.map((day) => (
+            <div data-event-date={label(day.data.date)} role="listitem" class="w-dyn-item">
+              <div class="location-box">
+                {day.data.locations.map((loc) => (
+                  <>
+                    <div class="w-richtext" set:html={loc.body} />
+                    <div class="div-block-4">
+                      {loc.mapUrl && <a href={loc.mapUrl} target="_blank" rel="noopener" class="button button-margin w-inline-block"><div>View Map</div></a>}<a href={calendarUrl} target="_blank" rel="noopener" class="button w-inline-block"><div>Add To Calendar</div></a>
+                    </div>
+                  </>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+  <WfCtaSection />
+  <WfLocationSection />
+</BaseLayout>
+
+<script>
+  // Live custom code: hide days before the first day of the current month.
+  const now = new Date();
+  const firstDayThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  document.querySelectorAll<HTMLElement>("[data-event-date]").forEach((card) => {
+    if (new Date(card.dataset.eventDate!) < firstDayThisMonth) card.style.display = "none";
+  });
+</script>

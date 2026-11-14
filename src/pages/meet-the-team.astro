@@ -1,79 +1,53 @@
 ---
-// Meet the Team. Section order set 2026-09-08 by direct instruction:
-// header banner, doctors grid, about-the-clinic (mission/vision/approach-
-// shaped blurbs, deliberately not labeled with those words), about-the-
-// team paragraph, staff grid. The three-blurb grid is page-specific markup
-// (not promoted to a shared component) since it's the only page that needs
-// it right now — revisit if another page wants the same pattern.
+// Exact replica of the live cityvax.com/meet-the-team page (Webflow). The
+// intro is ported 1:1; the team list is the Doctors CMS collection (doctor
+// name in the translate-proof embed, staff name + position as h2/h3, like the
+// live CMS conditions). Entrances = live IX2: group photo settles from 125%,
+// each card slides up 100px (1000ms outQuart, 200ms delay, 20% offset).
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeaderBanner from "../components/PageHeaderBanner.astro";
-import DoctorGrid from "../components/DoctorGrid.astro";
-import StaffGrid from "../components/StaffGrid.astro";
+import WfPageHeader from "../components/WfPageHeader.astro";
+import WfCtaSection from "../components/WfCtaSection.astro";
+import WfLocationSection from "../components/WfLocationSection.astro";
 import { getAllDoctors } from "../lib/data/doctors";
-import { getAllStaff } from "../lib/data/staff";
-import bannerGeneric from "../assets/banner-generic.png";
 
-const doctors = await getAllDoctors();
-const staff = await getAllStaff();
-
-const clinicBlurbs = [
-  {
-    heading: "What We Stand For",
-    body: "A short paragraph on why the practice exists and what it's ultimately here to do for pets and their people goes here — replace with real client copy.",
-  },
-  {
-    heading: "Where We're Headed",
-    body: "A short paragraph on what the practice is working toward — the kind of care it wants to keep building toward over time — goes here.",
-  },
-  {
-    heading: "How We Care For Your Pet",
-    body: "A short paragraph on the practice's day-to-day philosophy of care — how appointments feel, what pet owners can expect — goes here.",
-  },
-];
+const team = (await getAllDoctors()).sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
 ---
 
-<BaseLayout title="Meet the Team" description="Meet our doctors and staff.">
-  <PageHeaderBanner heading="Meet the Team" image={bannerGeneric} />
-
-  {doctors.length > 0 && (
-    <section class="page-section">
-      <h2>Our Doctors</h2>
-      <DoctorGrid doctors={doctors} />
-    </section>
-  )}
-
-  <section class="page-section about-clinic">
-    <h2>About Our Practice</h2>
-    <div class="about-clinic__grid">
-      {clinicBlurbs.map((blurb) => (
-        <div class="about-clinic__item">
-          <h3>{blurb.heading}</h3>
-          <p>{blurb.body}</p>
+<BaseLayout title="Meet Our Doctor | Dr. Jantzen Strother" titleTemplate="full" description={"We Are A Highly-rated, experienced, Team! Our Staff Treats Your Pet Like One Of Their Own. Call Us Today & Schedule Your Appointment."}>
+  <WfPageHeader title="Meet The Team" />
+  <div class="general-section"><div class="container w-container"><div class="text-center"><h2 class="display-2">Our approach to providing Affordable pet vaccination services in Houston, TX</h2></div><div class="w-richtext"><p>Welcome to CityVAX!  We are dedicated to delivering affordable vaccination services to Houston, TX. At CityVAX, we prioritize your pet&#x27;s health and well-being by employing a comprehensive approach to vaccinations. Our team of experienced veterinarians stays up-to-date with the latest advancements in veterinary medicine to ensure your furry companions receive the highest standard of care. From personalized vaccination plans to a caring environment, we are committed to safeguarding your pet&#x27;s health and keeping them protected against preventable diseases. Experience exceptional pet care at CityVAX today.</p></div><div class="meet-the-team-image"><img src="/images/site/exterior.jpg" loading="lazy" alt="Group Shot" data-ix="shrink" data-ix-offset="20" class="image-fluid rounded-corners" /></div></div></div>
+  <div class="general-section">
+    <div class="container w-container">
+      <div class="w-dyn-list">
+        <div role="list" class="w-dyn-items">
+          {team.map((m) => (
+            <div role="listitem" class="doctors-flex w-dyn-item" data-ix="up" data-ix-delay="200" data-ix-offset="20">
+              <div class="doctor-box-image-wrapper">
+                {m.data.mainImage && <img alt={m.data.imageAltText || m.data.name} loading="lazy" src={m.data.mainImage.src} class="image-fluid rounded-corners" />}
+              </div>
+              <div class="doctor-box-content">
+                <div class="doctor-box-heading-wrapper">
+                  <div class="pre-heading">Meet</div>
+                  {m.data.position ? (
+                    <>
+                      <h2 class="heading-2">{m.data.name}</h2>
+                      <h3 class="staff-position karen">{m.data.position}</h3>
+                    </>
+                  ) : (
+                    <>
+                      <div class="display-2 doctor w-embed"><span class="notranslate"> {m.data.name} </span></div>
+                      <h3 class="staff-position karen w-dyn-bind-empty"></h3>
+                    </>
+                  )}
+                  <div class="content-rt w-richtext" set:html={m.data.bio} />
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
-      ))}
+      </div>
     </div>
-  </section>
-
-  <section class="page-section about-staff">
-    <h2>About Our Team</h2>
-    <p class="about-staff__body">A paragraph describing the team as a whole goes here — replace with real client copy about the people behind the practice, their experience, and what pet owners can expect when they meet them.</p>
-  </section>
-
-  {staff.length > 0 && (
-    <section class="page-section">
-      <h2>Our Staff</h2>
-      <StaffGrid staff={staff} />
-    </section>
-  )}
+  </div>
+  <WfCtaSection />
+  <WfLocationSection />
 </BaseLayout>
-
-<style>
-  .page-section { max-width: var(--container-max); margin-inline: auto; padding: var(--space-xl) var(--space-md); }
-  .page-section + .page-section { padding-block-start: 0; }
-
-  .about-clinic__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--space-lg); margin-block-start: var(--space-lg); }
-  .about-clinic__item h3 { margin: 0 0 var(--space-xs); font-size: var(--font-size-md); color: var(--main); }
-  .about-clinic__item p { margin: 0; color: var(--text-muted); }
-
-  .about-staff__body { max-width: 48rem; }
-</style>

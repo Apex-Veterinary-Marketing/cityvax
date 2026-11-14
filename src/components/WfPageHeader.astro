@@ -1,0 +1,33 @@
+---
+// Interior-page banner: exact replica of the live Webflow "page-header"
+// (markup/classes 1:1). The title slides up into view (live IX2: page-header-
+// content, 1000ms outQuart, 200ms delay, 20% offset). `service` renders the
+// service-page variant (pre-heading + Contact Us button).
+import { getSiteInfo } from "../lib/data/site";
+
+interface Props {
+  title: string;
+  image?: string; // background photo; defaults to the live template cover
+  service?: boolean;
+  plain?: boolean; // CMS category/staff templates: plain <h1> (no display-1 class)
+}
+const { title, image = "/images/site/template-main-cover-image.jpg", service = false, plain = false } = Astro.props;
+const site = await getSiteInfo();
+const deco = "/images/site/Frente_ White_v01mvh-cityvax03-01-01.svg";
+---
+
+<div class:list={["page-header", service && "services-header"]}>
+  <div class="container w-container">
+    <div class="page-header-content" data-ix="up" data-ix-delay="200" data-ix-offset="20">
+      {service && <div class="page-pre-heading">We are here to help</div>}
+      {plain ? <h1><Fragment set:html={title} /></h1> : <h1 class="display-1"><Fragment set:html={title} /></h1>}
+      {service && (
+        <div class="cta-wrapper cta-wrapper-flex cta-wrapper-large">
+          <a href={site.bookingUrl} class="button w-inline-block"><div>{site.bookingLabel}</div></a>
+        </div>
+      )}
+    </div>
+  </div>
+  <div class="page-header-overlay"></div>
+  <img src={image} alt="" class="page-header-background-image" /><img src={deco} width="300" height="56" alt="" class="hero-deco-desktop hide" /><img src={deco} width="300" height="56" alt="" class="hero-deco-mobile hide" />
+</div>

@@ -1,0 +1,21 @@
+---
+// "Contact Us For Availability!" band: exact replica of the live Webflow
+// call-to-action-section. On the homepage it settles in from 125% (live IX2
+// "shrink", 1000ms outQuart, 200ms delay, 20% offset); elsewhere it is static.
+import { getSiteInfo } from "../lib/data/site";
+
+interface Props {
+  animate?: boolean;
+}
+const { animate = false } = Astro.props;
+const site = await getSiteInfo();
+---
+
+<div class="call-to-action-section">
+  <div class="container w-container" data-ix={animate ? "shrink" : undefined} data-ix-delay={animate ? "200" : undefined} data-ix-offset={animate ? "20" : undefined}>
+    <h2 class="display-2">Contact Us For Availability!</h2>
+    <div class="cta-wrapper cta-wrapper-flex">
+      <a href={site.bookingUrl} class="button w-inline-block"><div>{site.bookingLabel}</div></a>
+    </div>
+  </div>
+</div>

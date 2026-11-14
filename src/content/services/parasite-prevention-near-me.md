@@ -1,0 +1,21 @@
+---
+# Live: Webflow Services CMS item (cityvax.com/services/parasite-prevention-near-me).
+name: "Parasite Prevention and Control"
+customName: "Parasite Prevention"
+order: 2
+footerOrder: 3
+serviceIcon: "../../assets/services/parasite-prevention-near-me-icon.png"
+pageHeaderImage: "../../assets/services/parasite-prevention-near-me/header.jpeg"
+sidebarAnimal: "cat"
+showOnSidebarMenu: true
+featured: true
+featuredHeading: "Parasite Prevention and Control"
+featuredText: "Searching for Effective Parasite Prevention and Control in Houston? Your Quest Ends Here! Count on Our Exceptional Pet Health Services. Reach Out to Us Today!"
+metaTitle: "Parasite Prevention and Control"
+contentBlocks:
+  - body: "<h2>Parasite Prevention and Control for Your Pet&#x27;s Optimal Health</h2><p>At CityVAX, we prioritize the well-being of your furry companions. Our Parasite Prevention and Control service is designed to safeguard your pets from the harmful effects of parasites in Houston, TX. Our experienced veterinarians employ a comprehensive approach, offering routine screenings, personalized prevention plans, and effective treatments to keep your pets parasite-free. Whether it&#x27;s fleas, ticks, heartworms, or intestinal parasites, our team is dedicated to providing the highest standard of care to ensure your pet&#x27;s optimal health and happiness. </p>"
+  - body: "<h3><strong>Canine Parasite Prevention Products:</strong></h3><h2>Heartgard PLUS (Ivermectin/Pyrantel)</h2><p>Heartgard Plus® is indicated for use in dogs to prevent canine heartworm disease by eliminating the tissue stage of heartworm larvae for a month (30 days) after infection, and for the treatment and control of roundworms and hookworms.</p><h6>Buy 12 doses, receive a $15 instant rebate<br></h6><p>‍</p><figure class=\"w-richtext-align-center w-richtext-figure-type-image\"><div><img alt=\"\" src=\"/images/site/6495ccf23e6d30e604b857ae_heartgard.png\"></div></figure><p>‍</p><p>‍</p>"
+  - body: "<h2>NexGard (Afoxolaner)</h2><p>NexGard® is delivered in a highly palatable beef-flavored chew that kills fleas before they can lay eggs, ticks and mites, with monthly treatments. NexGard® is indicated for use in dogs and puppies from eight weeks of age.</p><h6>Buy 6 doses, receive a $10 rebate<br>Buy 12 doses, receive a $20 instant rebate</h6><figure style=\"max-width:55%\" class=\"w-richtext-align-center w-richtext-figure-type-image\"><div><img alt=\"\" src=\"/images/site/6495ccfb57c7726ea495d1b1_nexgard.png\"></div></figure>"
+  - body: "<h2>NexGard PLUS (Afoxolaner, Moxidectin, Pyrantel)</h2><p>NexGard® PLUS is a new one-and-done monthly combination product for dogs that protects against fleas, ticks, heartworm disease, roundworms and hookworms.</p><h6>Buy 6 doses, receive 1 free dose and scan QR code for a $25 eGift Card!<br>Buy 12 doses, receive 2 additional free doses and receive a $65 instant rebate</h6><p>‍</p><figure class=\"w-richtext-align-center w-richtext-figure-type-image\"><div><img alt=\"\" src=\"/images/site/64edfe9373042eff819f2401_Nexgard-Plus.jpeg\"></div></figure>"
+  - body: "<h2>Praziquantel (Praziquantel)</h2><p>Pricing varies by the weight of your pet: ($35-$50 per injection)</p><p>Praziquantel is an injectable medication used to treat tapeworm infections.</p><figure style=\"max-width:50%\" class=\"w-richtext-align-center w-richtext-figure-type-image\"><div><img alt=\"\" src=\"/images/site/6495ccff16195a3dba9197e9_praziquantel.png\"></div></figure><p>‍</p><h3><strong>Feline Parasite Prevention Products:</strong></h3><h2>NexGard® COMBO (Esafoxolaner, Eprinomectin, and Praziquantel)</h2><p>NexGard® COMBO eliminates fleas, ticks, and ear mites, prevents heartworm disease and treats hookworm, roundworm, lungworm, as well as tapeworm infections.</p><h6>Buy 6 doses, receive a $20 rebate<br>Buy 12 doses, receive a $50 instant rebate</h6><figure class=\"w-richtext-align-center w-richtext-figure-type-image\"><div><img alt=\"\" src=\"/images/site/64ee0c8f01638c41e21ada3b_Nexgard-Combo.jpeg\"></div></figure><figure class=\"w-richtext-align-center w-richtext-figure-type-image\"><div><img alt=\"\" src=\"/images/site/64ee2cc643330950bb73ccf8_52704-5_3.jpeg\"></div></figure><p>‍</p>"
+---

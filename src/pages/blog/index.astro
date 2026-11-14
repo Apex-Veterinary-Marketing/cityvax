@@ -1,31 +1,72 @@
 ---
-// With no published posts yet (a new site before its first automated post),
-// the page shows a "coming soon" note instead of an empty grid.
+// Blog listing: exact replica of the live cityvax.com/blog page (Webflow),
+// the 10 newest posts (the live list's item limit; older posts stay reachable
+// at their own URLs), 2 per page. Webflow paginates with a query string
+// (/blog?3466fc2e_page=2); a static site can't vary by query, so every card
+// and every page's Previous/Next bar is rendered and the script below shows
+// the page the URL asks for — the old paginated URLs keep working as-is.
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import PageHeaderBanner from "../../components/PageHeaderBanner.astro";
-import BlogGrid from "../../components/BlogGrid.astro";
+import WfPageHeader from "../../components/WfPageHeader.astro";
+import WfCtaSection from "../../components/WfCtaSection.astro";
+import WfLocationSection from "../../components/WfLocationSection.astro";
 import { getAllPosts } from "../../lib/data/blog";
 
-const posts = await getAllPosts();
+const PER_PAGE = 2;
+const PARAM = "3466fc2e_page";
+const posts = (await getAllPosts()).slice(0, 10);
+const pages = Math.max(1, Math.ceil(posts.length / PER_PAGE));
+const fmt = (d: Date) => d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 ---
 
-<BaseLayout title="Our Blog" description="News and articles from our practice.">
-  <PageHeaderBanner heading="Our Blog" />
-  <div class="page-section">
-    {posts.length > 0 ? (
-      <BlogGrid posts={posts} />
-    ) : (
-      <div class="blog-coming-soon">
-        <h2 class="blog-coming-soon__heading">New articles coming soon</h2>
-        <p class="blog-coming-soon__text">We're putting together pet care tips and news from our team. Check back soon.</p>
+<BaseLayout
+  title="News | The Latest in Vet Care in Houston, TX | CityVAX (Low Cost Pet Vaccinations)"
+  titleTemplate="full"
+  description="Stay Updated With The Latest News And Information In Pet Vaccination In Houston, TX | CityVAX (Low Cost Pet Vaccinations). We Make Sure You're In The Know With Relevant And Informative Articles!"
+>
+  <WfPageHeader title="Blog" />
+  <div class="general-section">
+    <div class="container w-container">
+      <div class="blog-posts w-dyn-list" data-blog-pages={pages} data-blog-param={PARAM}>
+        <div role="list" class="grid-2 w-dyn-items">
+          {posts.map((p, i) => (
+            <div role="listitem" class="blog-posts-card w-dyn-item" data-page={Math.floor(i / PER_PAGE) + 1} style={i >= PER_PAGE ? "display:none" : undefined}>
+              <a href={`/blog/${p.id}`} class="blog-post-wrapper w-inline-block">
+                {p.data.postThumbnail && <img src={p.data.postThumbnail.src} loading="lazy" alt={p.data.thumbnailAlt || ""} class="blog-post-image" />}
+                <div class="card-content">
+                  <div class="blog-post-date">{fmt(p.data.pubDate)}</div>
+                  <h2 class="blog-post-title">{p.data.name}</h2>
+                  <p>{p.data.postSummary}</p>
+                  <div class="read-more-wrap"><div class="read-more-link">Read More →</div></div>
+                </div>
+              </a>
+            </div>
+          ))}
+        </div>
+        {pages > 1 && Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+          <div role="navigation" aria-label="List" class="w-pagination-wrapper mt-4" data-page={n} style={n > 1 ? "display:none" : undefined}>
+            {n > 1 && (
+              <a href={`?${PARAM}=${n - 1}`} aria-label="Previous Page" class="w-pagination-previous button button-color">
+                <svg class="w-pagination-previous-icon" height="12px" width="12px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" transform="translate(0, 1)"><path fill="none" stroke="currentColor" fill-rule="evenodd" d="M8 10L4 6l4-4"></path></svg><div class="w-inline-block">Previous</div>
+              </a>
+            )}{n < pages && (
+              <a href={`?${PARAM}=${n + 1}`} aria-label="Next Page" class="w-pagination-next button button-color">
+                <div class="w-inline-block">Next</div><svg class="w-pagination-next-icon" height="12px" width="12px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" transform="translate(0, 1)"><path fill="none" stroke="currentColor" fill-rule="evenodd" d="M4 2l4 4-4 4"></path></svg>
+              </a>
+            )}
+          </div>
+        ))}
       </div>
-    )}
+    </div>
   </div>
+  <WfCtaSection />
+  <WfLocationSection />
 </BaseLayout>
 
-<style>
-  .page-section { max-width: var(--container-max); margin-inline: auto; padding: var(--space-xl) var(--space-md); }
-  .blog-coming-soon { max-width: var(--container-max-narrow); margin-inline: auto; padding: var(--space-xl) var(--space-lg); text-align: center; background: var(--solid-bg); border-radius: var(--radius-lg); }
-  .blog-coming-soon__heading { margin: 0 0 var(--space-sm); color: var(--heading); font-family: var(--font-heading); }
-  .blog-coming-soon__text { margin: 0; color: var(--text-muted); }
-</style>
+<script>
+  const list = document.querySelector<HTMLElement>("[data-blog-pages]");
+  if (list) {
+    const pages = Number(list.dataset.blogPages);
+    const n = Math.min(pages, Math.max(1, parseInt(new URLSearchParams(location.search).get(list.dataset.blogParam!) || "1", 10) || 1));
+    list.querySelectorAll<HTMLElement>("[data-page]").forEach((el) => { el.style.display = Number(el.dataset.page) === n ? "" : "none"; });
+  }
+</script>

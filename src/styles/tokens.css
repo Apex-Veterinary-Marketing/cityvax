@@ -188,6 +188,9 @@
   --motion-ease-in-cubic: cubic-bezier(0.55, 0.055, 0.675, 0.19); /* Webflow easeInCubic (button hovers) */
   --motion-ease-in-circ: cubic-bezier(0.6, 0.04, 0.98, 0.335); /* Webflow easeInCirc */
   --motion-duration-blink: 1s; /* online-pharmacy pill border blink cycle */
+  --motion-delay-rm-hover: 100ms; /* IX2 "RM Hover": paw grow time + icon fly-in delay */
+  --motion-duration-none: 0s; /* instant (a delayed jump after a fade) */
+  --motion-ease-in-out: cubic-bezier(0.42, 0, 0.58, 1); /* Webflow easeInOut */
   --motion-duration-flash: 1.5s; /* IX2 "Flash" loop on the homepage banner text (3 × 500ms) */
   --ix-distance: 100px; /* IX2 entrance travel */
 

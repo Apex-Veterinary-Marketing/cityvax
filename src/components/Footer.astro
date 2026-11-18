@@ -32,7 +32,7 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
       <div class="footer-box w-node-_8f69be52-3f32-ea1f-e88d-83922ee4d40f-2ee4d40c">
         <div class="footer-heading">About Us</div>
         <div class="footer-links-wrapper">
-          <a href="/meet-the-team" aria-current={path === "/meet-the-team" ? "page" : undefined} class:list={["footer-link", path === "/meet-the-team" && "w--current"]}>Meet the Team</a><a href="/photo-gallery" aria-current={path === "/photo-gallery" ? "page" : undefined} class:list={["footer-link", path === "/photo-gallery" && "w--current"]}>Photo Gallery</a><a href="/faq" aria-current={path === "/faq" ? "page" : undefined} class:list={["footer-link", path === "/faq" && "w--current"]}>FAQ</a><a href="#" class="footer-link rm-trigger">How'd we do?</a>
+          <a href="/meet-the-team" aria-current={path === "/meet-the-team" ? "page" : undefined} class:list={["footer-link", path === "/meet-the-team" && "w--current"]}>Meet The Team</a><a href="/photo-gallery" aria-current={path === "/photo-gallery" ? "page" : undefined} class:list={["footer-link", path === "/photo-gallery" && "w--current"]}>Photo Gallery</a><a href="/faq" aria-current={path === "/faq" ? "page" : undefined} class:list={["footer-link", path === "/faq" && "w--current"]}>FAQ</a><a href="#" class="footer-link rm-trigger">How'd We Do?</a>
         </div>
       </div>
       <div class="footer-box w-node-_8f69be52-3f32-ea1f-e88d-83922ee4d417-2ee4d40c">
@@ -186,28 +186,47 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 </div>
 
 <style is:global>
-  /* RM widget (live IX2 "RM Open"/"RM close"/"RM Like Select"/"RM Dislike"):
-     wrapper fades in, modal settles; stages and pets swap by display. */
-  .rm-wrapper.main.is-open { display: flex; animation: motion-fade-in var(--motion-duration-ix-hover) var(--motion-ease-webflow); }
-  .rm-wrapper.main.is-open .rm-modal.main { animation: motion-pop var(--motion-duration-slow) var(--motion-ease-webflow); }
+  /* "How'd we do?" (RM) popup — timing measured on the live site (Chrome,
+     frame by frame), which differs from what its Webflow settings suggest:
+     - open and close are instant (no fade, no grow);
+     - Like / Dislike: the first step goes at once; at 200ms the next step and
+       pug appear 40% faded in and finish a linear fade at 500ms.
+     Layout (not live): padding above clears the pug, the box is wider, and the
+     backdrop scrolls when a step is taller than the window. */
+  [data-rm] .rm-wrapper.main { padding: 7.5em 1em 2em; overflow-y: auto; align-items: safe center; }
+  [data-rm] .rm-wrapper.main.is-open { display: flex; }
+  [data-rm] .rm-modal.main { max-width: 760px; margin-block: auto; }
+  /* Phones: the live stylesheet caps the box at 80vh and scrolls inside it;
+     instead the box takes its full height and the backdrop scrolls. */
+  @media screen and (max-width: 479px) {
+    [data-rm] .rm-wrapper.main { padding-top: 4em; }
+    [data-rm] .rm-modal.main { width: 100%; }
+    [data-rm] .rm-modal-wrapper { max-height: none; overflow: visible; }
+    [data-rm] .rm-modal-wrapper .rm-content { padding-left: 1em; padding-right: 1em; } /* room for the 304px reCAPTCHA */
+  }
   [data-rm] .rm-modal-wrapper .rm-content { display: none; }
   [data-rm] .rm-modal-wrapper .rm-content.is-active { display: flex; }
+  [data-rm] .rm-modal-wrapper .rm-content.is-entering { animation: rm-step-in var(--motion-duration-slow) linear; }
+  @keyframes rm-step-in { from { opacity: 0.4; } to { opacity: 1; } }
   [data-rm] .rm-modal .rm-pet { display: none; }
   [data-rm] .rm-modal .rm-pet.is-active { display: inline-block; }
   [data-rm] .close { cursor: pointer; }
   /* Gravity Forms iframe inside the modal: full width of the content column. */
   [data-rm] .rm-gf-embed { width: 100%; }
   [data-rm] .rm-gf-embed iframe { display: block; width: 100%; border: 0; }
-  /* "RM Hover": paw grows, deco icons fly in; "RM Social Hover": icon grows. */
-  [data-rm] .rm-options-image,
-  [data-rm] .rm-social-icon-wrapper { transition: transform var(--motion-duration-base) var(--motion-ease); }
-  [data-rm] .rm-options-link-block:hover .rm-options-image,
+  /* RM Hover: the paw grows to 110% in 100ms (back over 500ms); the three icons
+     fly in from below (200ms, after 100ms) and fade out over 500ms on leave. */
+  [data-rm] .rm-options-image { transition: transform var(--motion-duration-ix-hover) var(--motion-ease-webflow); }
+  [data-rm] .rm-options-link-block:hover .rm-options-image { transform: scale(1.1); transition: transform var(--motion-delay-rm-hover) var(--motion-ease-in-out); }
+  [data-rm] [class^="rm-option-deco-"] { opacity: 0; transition: opacity var(--motion-duration-ix-hover) var(--motion-ease-in-out), transform var(--motion-duration-none) linear var(--motion-duration-ix-hover); }
+  [data-rm] .rm-option-deco-1 { transform: translate(40px, 48px); }
+  [data-rm] .rm-option-deco-2 { transform: translate(0, 48px); }
+  [data-rm] .rm-option-deco-3 { transform: translate(-32px, 48px); }
+  [data-rm] .rm-options-link-block:hover [class^="rm-option-deco-"] { opacity: 1; transform: none; transition: opacity var(--motion-duration-base) var(--motion-ease-in-out) var(--motion-delay-rm-hover), transform var(--motion-duration-base) var(--motion-ease-in-out) var(--motion-delay-rm-hover); }
+  [data-rm] .rm-options-link-block:hover .rm-option-deco-1 { transition: opacity var(--motion-duration-base) var(--motion-ease-webflow), transform var(--motion-duration-base) var(--motion-ease-in-out) var(--motion-delay-rm-hover); }
+  /* RM Social Hover: the review-site icon grows to 110% (200ms each way). */
+  [data-rm] .rm-social-icon-wrapper { transition: transform var(--motion-duration-base) var(--motion-ease-in-out); }
   [data-rm] .rm-social-link-block:hover .rm-social-icon-wrapper { transform: scale(1.1); }
-  [data-rm] [class^="rm-option-deco-"] { opacity: 0; transition: opacity var(--motion-duration-base) var(--motion-ease), transform var(--motion-duration-base) var(--motion-ease); }
-  [data-rm] .rm-option-deco-1 { transform: translate(48px, 40px); }
-  [data-rm] .rm-option-deco-2 { transform: translate(48px, 0); }
-  [data-rm] .rm-option-deco-3 { transform: translate(48px, -32px); }
-  [data-rm] .rm-options-link-block:hover [class^="rm-option-deco-"] { opacity: 1; transform: none; }
 </style>
 
 <script>
@@ -222,35 +241,48 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
       .catch(() => {});
   }
 
-  // RM ("How'd we do?") popup.
+  // RM ("How'd we do?") popup (timings: see the <style> block above).
   const root = document.querySelector<HTMLElement>("[data-rm]");
   if (root) {
     const wrapper = root.querySelector<HTMLElement>("[data-rm-wrapper]")!;
-    const stage = (n: string) => {
-      root.querySelectorAll<HTMLElement>("[data-rm-stage]").forEach((s) => s.classList.toggle("is-active", s.dataset.rmStage === n));
+    const STEP_DELAY = 200; // ms — live: next step + pug appear 200ms after the click
+    let timer: number | undefined;
+    const show = (n: string, entering: boolean) => {
+      root.querySelectorAll<HTMLElement>("[data-rm-stage]").forEach((s) => {
+        s.classList.toggle("is-active", s.dataset.rmStage === n);
+        s.classList.toggle("is-entering", entering && s.dataset.rmStage === n);
+      });
       const pet = n === "2" ? "happy" : n === "3" ? "sad" : "neutral";
       root.querySelectorAll<HTMLElement>("[data-rm-pet]").forEach((p) => p.classList.toggle("is-active", p.dataset.rmPet === pet));
-      // Load the feedback form the first time its step opens (not on every page view).
+    };
+    const goTo = (n: string) => {
+      // Load the feedback form as soon as its step is chosen (not on every page view).
       const form = root.querySelector<HTMLIFrameElement>("[data-rm-form]");
       if (n === "3" && form && !form.getAttribute("src")) form.src = form.dataset.src!;
+      root.querySelectorAll<HTMLElement>("[data-rm-stage]").forEach((s) => s.classList.remove("is-active", "is-entering"));
+      clearTimeout(timer);
+      timer = window.setTimeout(() => show(n, true), STEP_DELAY);
     };
     let lastFocus: Element | null = null;
     const open = () => {
       lastFocus = document.activeElement;
-      stage("1");
+      clearTimeout(timer);
+      show("1", false);
       wrapper.classList.add("is-open");
       root.querySelector<HTMLElement>("[data-rm-close]")?.focus();
     };
     const close = () => {
+      clearTimeout(timer);
       wrapper.classList.remove("is-open");
+      show("1", false);
       (lastFocus as HTMLElement | null)?.focus?.();
     };
-    stage("1");
+    show("1", false);
     document.addEventListener("click", (e) => {
       const t = (e.target as Element).closest(".rm-trigger");
       if (t) { e.preventDefault(); open(); }
     });
-    root.querySelectorAll<HTMLElement>("[data-rm-go]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); stage(a.dataset.rmGo!); }));
+    root.querySelectorAll<HTMLElement>("[data-rm-go]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); goTo(a.dataset.rmGo!); }));
     const closeBtn = root.querySelector<HTMLElement>("[data-rm-close]")!;
     closeBtn.addEventListener("click", close);
     closeBtn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); close(); } });

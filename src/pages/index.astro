@@ -7,7 +7,8 @@
 //   reviews slider (testimonials) → contact CTA band → call/visit + map →
 //   floating "See Our Reviews" button; the "Houston's Best" popup opens on load.
 // Live elements that are always hidden (old hero video, second gallery, hidden
-// buttons) are left out.
+// buttons) are left out, except the hidden old hero's text, which holds the
+// page's only <h1> ("CityVAX"); it stays hidden as on the live site.
 import BaseLayout from "../layouts/BaseLayout.astro";
 import WfCtaSection from "../components/WfCtaSection.astro";
 import WfLocationSection from "../components/WfLocationSection.astro";
@@ -52,6 +53,16 @@ const gallery = [
   banner="home"
 >
   <div class="hero">
+    {/* Live: the old video hero is always hidden (.hide) but carries the page H1; kept for the H1, without the video. */}
+    <div class="hero-background hide w-background-video w-background-video-atom">
+      <div class="container w-container">
+        <div class="hero-content">
+          <h1 class="hero-heading">CityVAX</h1>
+          <div class="hero-tagline">Low Cost Pet Vaccinations</div>
+          <div class="cta-wrapper cta-wrapper-flex"><a href="/general-information-request" class="button w-inline-block"><div>Contact Us</div></a></div>
+        </div>
+      </div>
+    </div>
     <div class="hero-video-background-copy hp">
       <div class="container-4 home hero w-container">
         <div class="hero-content-4 hp">

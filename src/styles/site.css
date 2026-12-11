@@ -157,3 +157,86 @@ body .uwy.userway_p1 .userway_buttons_wrapper {
     bottom: 18px !important;
   }
 }
+
+/* ---------- Puppy Packages (2026-12-11, HubSpot ticket 52375563549) ----------
+   Homepage hero "NEW Puppy Packages" button + the EveryPawdy vs. Paw-latinum
+   comparison graphic on /services/puppy-packages (markup in
+   src/content/services/puppy-packages.md, block 2). Same design as the Webflow
+   version. Columns sit side by side and stack below a 440px container. */
+.puppy-cta-wrap { display: flex; justify-content: center; margin-top: 20px; }
+.puppy-cta-button {
+  display: inline-flex; align-items: center; gap: 12px;
+  padding: 14px 28px 14px 14px; border-radius: 40px;
+  background-color: var(--white); color: var(--main); border: 3px solid var(--cta);
+  font-family: var(--font-body); font-size: 22px; font-weight: 700; line-height: 1.2;
+  text-decoration: none; box-shadow: var(--shadow-dropdown);
+  transition: background-color var(--motion-duration-base) ease, color var(--motion-duration-base) ease, border-color var(--motion-duration-base) ease;
+}
+.puppy-cta-button:hover, .puppy-cta-button:focus-visible { background-color: var(--main); color: var(--on-main); border-color: var(--main); }
+.puppy-cta-badge { display: inline-block; padding: 6px 12px; border-radius: 20px; background-color: var(--cta); color: var(--on-cta); font-size: 13px; font-weight: 800; letter-spacing: 1px; }
+.puppy-cta-arrow { font-size: 22px; }
+@media screen and (max-width: 767px) {
+  .puppy-cta-button { font-size: 18px; padding: 12px 22px 12px 12px; }
+  .puppy-cta-arrow { font-size: 18px; }
+}
+@media screen and (max-width: 479px) {
+  .puppy-cta-wrap { margin-top: 14px; }
+  .puppy-cta-button { font-size: 17px; gap: 10px; }
+}
+
+.ppk { container-type: inline-size; font-family: var(--font-body); color: var(--text); background: var(--main); border-radius: 8px; padding: 14px; margin: 24px 0; line-height: 1.35; text-align: left; }
+.ppk * { box-sizing: border-box; }
+.ppk-card { background: var(--white); border-radius: var(--radius-md); padding: 22px 18px 18px; }
+.ppk-head { text-align: center; margin: 0 0 14px; }
+.ppk .ppk-title { font-family: inherit; font-size: 28px; line-height: 1.15; font-weight: 800; color: var(--main); margin: 0; text-transform: none; letter-spacing: 0; }
+.ppk .ppk-sub { font-size: 16px; font-weight: 600; color: var(--cta); margin: 6px 0 0; }
+.ppk-banner { background: var(--cta); color: var(--on-cta); border-radius: var(--radius-md); padding: 12px 14px; text-align: center; margin: 0 0 16px; }
+.ppk .ppk-banner strong { color: var(--on-cta); display: block; font-size: 16px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; }
+.ppk-banner span { display: block; font-size: 13px; font-weight: 500; margin-top: 4px; }
+.ppk-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto auto; gap: 0 12px; }
+.ppk-col { display: grid; grid-row: span 4; grid-template-rows: subgrid; gap: 10px; border-radius: var(--radius-md); padding: 12px; margin: 0; border: 1px solid var(--light-grey); }
+.ppk-every { background: var(--white); }
+.ppk-plat { background: var(--solid-bg); }
+.ppk-colhead { text-align: center; padding: 2px 2px 4px; }
+.ppk .ppk-colname { font-family: inherit; font-size: 22px; line-height: 1.15; font-weight: 800; margin: 0; text-transform: none; letter-spacing: 0; }
+.ppk-every .ppk-colname { color: var(--cta); }
+.ppk-plat .ppk-colname { color: var(--main); }
+.ppk .ppk-prod { font-size: 15px; font-weight: 700; margin: 4px 0 0; color: var(--text); }
+.ppk .ppk-cover { font-size: 12.5px; margin: 2px 0 0; color: var(--text-muted); }
+.ppk-pkg { display: flex; flex-direction: column; background: var(--white); border: 1px solid var(--light-grey); border-radius: var(--radius-md); overflow: hidden; }
+.ppk-pkgtop { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 10px 12px 0; }
+.ppk-name { font-size: 16px; font-weight: 800; color: var(--main); }
+.ppk-price { font-size: 24px; font-weight: 800; color: var(--cta); line-height: 1; }
+.ppk-plat .ppk-price { color: var(--main); }
+.ppk .ppk-inc { font-size: 13px; margin: 6px 0 0; padding: 0 12px 10px; flex: 1; }
+.ppk-inc span { display: block; }
+.ppk-inc span + span { color: var(--text-muted); }
+.ppk .ppk-bar { margin: 0; padding: 8px 12px; font-size: 12.5px; font-weight: 700; text-align: center; }
+.ppk-every .ppk-bar { background: var(--main); color: var(--on-main); }
+.ppk-plat .ppk-bar { background: var(--cta); color: var(--on-cta); text-transform: uppercase; letter-spacing: .02em; }
+.ppk .ppk-foot { text-align: center; color: var(--on-main); font-size: 14px; font-weight: 600; margin: 12px 0 0; }
+.ppk .ppk-foot a { color: var(--on-main); text-decoration: none; }
+@container (max-width: 640px) {
+  .ppk { padding: 10px; }
+  .ppk-card { padding: 18px 10px 12px; }
+  .ppk-grid { gap: 0 8px; }
+  .ppk-col { padding: 8px; }
+  .ppk .ppk-colname { font-size: 19px; }
+  .ppk-pkgtop { padding: 8px 9px 0; }
+  .ppk-name { font-size: 14px; }
+  .ppk-price { font-size: 20px; }
+  .ppk .ppk-inc { font-size: 12px; padding: 0 9px 8px; }
+  .ppk .ppk-bar { font-size: 11px; padding: 7px 6px; }
+  .ppk-plat .ppk-bar { letter-spacing: 0; }
+  .ppk .ppk-banner strong { font-size: 14px; }
+  .ppk-banner span { font-size: 12px; }
+}
+@container (max-width: 440px) {
+  .ppk-grid { grid-template-columns: 1fr; gap: 14px; }
+  .ppk-col { grid-row: auto; grid-template-rows: none; padding: 10px; }
+  .ppk .ppk-title { font-size: 23px; }
+  .ppk-name { font-size: 16px; }
+  .ppk-price { font-size: 22px; }
+  .ppk .ppk-inc { font-size: 13px; }
+  .ppk .ppk-bar { font-size: 12px; }
+}

@@ -9,6 +9,8 @@
 {
   "name": "cityvax",
   "compatibility_date": "2026-09-24",
+  // Required by `wrangler preview` (Workers Builds on non-main branches, e.g. staging).
+  "previews": {},
   "assets": {
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",

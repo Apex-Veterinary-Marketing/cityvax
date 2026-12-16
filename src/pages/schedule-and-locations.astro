@@ -7,6 +7,9 @@
 // (live custom code), and the header shows the Instant Rebate banner.
 // The live page also carries a hidden Storepoint map embed; it is never shown,
 // so it is left out.
+// Interactive clinic map (HubSpot ticket 52713207058): same code as the live
+// Webflow page footer. It reads the day cards below, so new schedule files show
+// up on the map automatically and past dates drop off.
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import WfPageHeader from "../components/WfPageHeader.astro";
@@ -49,6 +52,213 @@ const label = (d: Date) => d.toLocaleDateString("en-US", { month: "long", day: "
   </div>
   <WfCtaSection />
   <WfLocationSection />
+  <Fragment slot="after-footer">
+    <!-- Same code as the Webflow page footer on cityvax.com (published 2026-12-16). Kept is:inline so it ships verbatim. -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<!-- CityVAX interactive clinic map (HubSpot ticket 52713207058). Reads the Schedule and Locations CMS list on this page:
+     add/edit dates in the CMS as usual and the map updates itself. Past dates drop off automatically.
+     New venues are looked up by address; to pin one exactly, add "street-key":[lat,lng] to CVM_COORDS below. -->
+<script is:inline src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<style is:inline>
+.cvm{font-family:Montserrat,Arial,sans-serif;color:#1f2633;margin:0 0 48px}
+.cvm *{box-sizing:border-box}
+.cvm-head{text-align:center;margin:0 0 18px}
+.cvm .cvm-title{color:#001741;font-size:32px;line-height:1.2;margin:0 0 6px}
+.cvm-sub{margin:0;font-size:16px;color:#4a5263}
+.cvm-filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;background:#001741;color:#fff;border-radius:8px 8px 0 0;padding:14px 16px}
+.cvm-filters label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.cvm-filters select,.cvm-filters input[type=text]{height:40px;border:0;border-radius:6px;padding:0 10px;font:inherit;font-size:15px;font-weight:500;color:#1f2633;background:#fff;min-width:140px}
+.cvm-filters input[type=text]{width:110px;min-width:0}
+.cvm-btn{height:40px;border:2px solid #fff;border-radius:6px;background:transparent;color:#fff;font:inherit;font-size:14px;font-weight:700;padding:0 14px;cursor:pointer}
+.cvm-btn:hover,.cvm-btn:focus-visible{background:#fff;color:#001741}
+.cvm-filters .cvm-check{flex-direction:row;align-items:center;gap:8px;height:40px;font-size:14px;cursor:pointer}
+.cvm-check input{width:18px;height:18px;accent-color:#A60E2D;margin:0}
+.cvm-reset{margin-left:auto;background:none;border:0;color:#fff;text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;height:40px}
+.cvm-body{display:grid;grid-template-columns:minmax(0,1fr) 340px;border:1px solid #d9dde5;border-top:0;border-radius:0 0 8px 8px;overflow:hidden;background:#fff}
+#cvm-map{height:520px;z-index:0}
+.cvm-side{display:flex;flex-direction:column;border-left:1px solid #d9dde5;min-height:0;max-height:520px}
+.cvm-count{margin:0;padding:10px 14px;font-size:13px;font-weight:700;color:#001741;background:#f3f5f8;border-bottom:1px solid #d9dde5}
+.cvm-list{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1}
+.cvm-item{padding:12px 14px;border-bottom:1px solid #eceef2;cursor:pointer;border-left:4px solid transparent;outline:0}
+.cvm-item:hover,.cvm-item:focus-visible{background:#f7f8fa}
+.cvm-item.is-active{background:#fbeef1;border-left-color:#A60E2D}
+.cvm-item-name{font-weight:700;color:#001741;font-size:15px;margin:0}
+.cvm-item-city{font-size:13px;color:#A60E2D;font-weight:600;margin:2px 0 4px}
+.cvm-item-next{font-size:13px;margin:0}
+.cvm-item-dist{float:right;font-size:12px;font-weight:700;color:#001741;margin-left:8px}
+.cvm-empty{padding:18px 14px;font-size:14px;color:#4a5263}
+.cvm-msg{width:100%;font-size:13px;color:#ffd7df;margin:0}
+.cvm-msg:empty{display:none}
+.cvm-pin{background:none;border:0}
+.cvm-pin svg{display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));transition:transform .15s}
+.cvm-pin.is-active svg{transform:scale(1.2);transform-origin:50% 100%}
+.cvm-pin.is-active .cvm-pin-body{fill:#001741}
+.cvm-pop{font-family:Montserrat,Arial,sans-serif;font-size:13px;line-height:1.4;min-width:220px}
+.cvm-pop h3{font-size:16px;line-height:1.25;color:#001741;margin:0 0 2px}
+.cvm-pop-city{color:#A60E2D;font-weight:700;margin:0 0 6px}
+.cvm-pop-addr{margin:0 0 8px;color:#4a5263}
+.cvm-pop ul{list-style:none;margin:0 0 10px;padding:0;max-height:150px;overflow-y:auto}
+.cvm-pop li{padding:3px 0;border-top:1px solid #eceef2}
+.cvm-pop li b{color:#001741}
+.cvm-tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;background:#e6e9ef;color:#001741;border-radius:4px;padding:1px 5px;margin-left:4px;vertical-align:1px}
+.cvm-dir{display:inline-block;background:#A60E2D;color:#fff!important;text-decoration:none;font-weight:700;border-radius:6px;padding:8px 12px}
+.cvm-dir:hover{background:#001741}
+.cvm-hint{font-size:12px;color:#4a5263;margin:8px 0 0;text-align:center}
+@media screen and (max-width:991px){.cvm-body{grid-template-columns:1fr}.cvm-side{border-left:0;border-top:1px solid #d9dde5;max-height:360px}#cvm-map{height:420px}}
+@media screen and (max-width:767px){.cvm .cvm-title{font-size:26px}.cvm-filters{padding:12px}.cvm-filters label{flex:1 1 calc(50% - 14px)}.cvm-filters select,.cvm-filters input[type=text]{width:100%;min-width:0}.cvm-btn{flex:1 1 calc(50% - 14px)}.cvm-reset{margin-left:0}#cvm-map{height:360px}}
+</style>
+<script is:inline>
+(function(){
+  var list=document.querySelector('.general-section .w-dyn-list');
+  if(!list||!window.L) return;
+  var NAVY='#001741',RED='#A60E2D';
+  // Exact pins for known venues (key = street without suite, letters/numbers only, lowercase)
+  var CVM_COORDS={
+    '1125calderdr':[29.49250,-95.10544],'3205kirbydr':[29.54939,-95.39985],'6434fm1463rd':[29.69840,-95.84730],
+    '1700wleaguecitypkwy':[29.48752,-95.11130],'15050fairfieldvillagesquaredr':[29.99109,-95.73829],
+    '94wgrandpkwys':[29.77950,-95.77950],'20430southwestfwy':[29.55982,-95.69918],'6840smasonrd':[29.70442,-95.74324],
+    '18321wairportblvd':[29.65156,-95.70200]
+  };
+  var MONTHS=['january','february','march','april','may','june','july','august','september','october','november','december'];
+  var DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  function parseDate(s){var m=/([a-z]+)\s+(\d{1,2}),\s*(\d{4})/i.exec(s||'');if(!m)return null;var mo=MONTHS.indexOf(m[1].toLowerCase());return mo<0?null:new Date(+m[3],mo,+m[2]);}
+  function streetKey(st){return st.toLowerCase().replace(/\s+(ste|suite|unit|#)\.?\s*\S+$/,'').replace(/[^a-z0-9]/g,'');}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function fmt(d){return DAYS[d.getDay()]+', '+d.toLocaleDateString('en-US',{month:'short',day:'numeric'});}
+  var today=new Date();today.setHours(0,0,0,0);
+
+  // 1. Read the schedule list
+  var locs={},order=[];
+  list.querySelectorAll('.w-dyn-item[data-event-date]').forEach(function(item){
+    var d=parseDate(item.getAttribute('data-event-date'));
+    if(!d||d<today) return;
+    item.querySelectorAll('.w-richtext').forEach(function(rt){
+      if(rt.classList.contains('w-condition-invisible')) return;
+      var btn=rt.nextElementSibling,link=btn&&btn.querySelector('a[href]');
+      link=link&&link.getAttribute('href')!=='#'?link.href:'';
+      rt.querySelectorAll('p').forEach(function(p){
+        var lines=p.innerHTML.split(/<br\s*\/?>/i).map(function(x){var t=document.createElement('div');t.innerHTML=x;return t.textContent.replace(/\s+/g,' ').trim();}).filter(Boolean);
+        var ci=-1;for(var i=lines.length-1;i>=0;i--){if(/,\s*TX\b/i.test(lines[i])){ci=i;break;}}
+        if(ci<2) return;
+        var cityline=lines[ci],street=lines[ci-1],label=lines[0],hours='',venue='';
+        lines.forEach(function(l){if(!hours&&/^\(.+\)$/.test(l))hours=l.slice(1,-1);});
+        if(ci-2>0&&!/^\(.+\)$/.test(lines[ci-2]))venue=lines[ci-2];
+        var key=streetKey(street);
+        if(!locs[key]){locs[key]={key:key,venue:venue||label,label:label.replace(/\s*\(indoors\)\s*/i,'').trim(),street:street,cityline:cityline,city:label.replace(/\s*\(indoors\)\s*/i,'').replace(/\s+location$/i,'').trim()||cityline.split(',')[0].trim(),link:link,dates:[]};order.push(key);}
+        locs[key].dates.push({d:d,hours:hours,indoors:/indoors/i.test(label)});
+      });
+    });
+  });
+  var all=order.map(function(k){var l=locs[k];l.dates.sort(function(a,b){return a.d-b.d;});l.ll=CVM_COORDS[k]||null;return l;});
+  if(!all.length) return;
+
+  // 2. Build the section
+  var cities=all.map(function(l){return l.city;}).filter(function(c,i,a){return a.indexOf(c)===i;}).sort();
+  var wrap=document.createElement('section');wrap.className='cvm';wrap.setAttribute('aria-label','Clinic locations map');
+  wrap.innerHTML='<div class="cvm-head"><h2 class="cvm-title">Find a Pop-Up Clinic Near You</h2><p class="cvm-sub">Tap a paw on the map for dates, hours and directions.</p></div>'+
+    '<div class="cvm-filters"><label>Area<select id="cvm-city"><option value="">All areas</option>'+cities.map(function(c){return '<option>'+esc(c)+'</option>';}).join('')+'</select></label>'+
+    '<label>Near ZIP<input type="text" id="cvm-zip" inputmode="numeric" maxlength="5" placeholder="77584" autocomplete="postal-code"></label>'+
+    '<label>Distance<select id="cvm-radius"><option value="">Any distance</option><option value="5">Within 5 mi</option><option value="10">Within 10 mi</option><option value="25">Within 25 mi</option><option value="50">Within 50 mi</option></select></label>'+
+    '<button type="button" class="cvm-btn" id="cvm-locate">Use my location</button>'+
+    '<label class="cvm-check"><input type="checkbox" id="cvm-weekend"> Weekend clinics only</label>'+
+    '<button type="button" class="cvm-reset" id="cvm-reset">Clear filters</button><p class="cvm-msg" id="cvm-msg" role="status"></p></div>'+
+    '<div class="cvm-body"><div id="cvm-map" role="region" aria-label="Map of clinic locations"></div><div class="cvm-side"><p class="cvm-count" id="cvm-count"></p><ul class="cvm-list" id="cvm-list"></ul></div></div>'+
+    '<p class="cvm-hint">Full schedule below. Dates and locations can change, so please check before you go.</p>';
+  list.parentNode.insertBefore(wrap,list);
+  var $=function(id){return document.getElementById(id);};
+
+  // 3. Map
+  var map=L.map('cvm-map',{scrollWheelZoom:false,dragging:!L.Browser.mobile,tap:false}).setView([29.70,-95.45],9);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+  map.on('click focus',function(){map.scrollWheelZoom.enable();map.dragging.enable();});
+  function icon(){return L.divIcon({className:'cvm-pin',iconSize:[34,42],iconAnchor:[17,42],popupAnchor:[0,-38],
+    html:'<svg width="34" height="42" viewBox="0 0 34 42" aria-hidden="true"><path class="cvm-pin-body" fill="'+RED+'" d="M17 0C7.6 0 0 7.4 0 16.6 0 29 17 42 17 42s17-13 17-25.4C34 7.4 26.4 0 17 0z"/><g fill="#fff"><ellipse cx="17" cy="20.5" rx="5.6" ry="4.6"/><circle cx="10.4" cy="14.2" r="2.3"/><circle cx="14.4" cy="10.2" r="2.4"/><circle cx="19.6" cy="10.2" r="2.4"/><circle cx="23.6" cy="14.2" r="2.3"/></g></svg>'});}
+  var origin=null,active=null,group=L.featureGroup().addTo(map),firstFit=true;
+
+  function miles(a,b){var R=3958.8,r=Math.PI/180,dLa=(b[0]-a[0])*r,dLo=(b[1]-a[1])*r,x=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dLo/2)*Math.sin(dLo/2);return 2*R*Math.asin(Math.sqrt(x));}
+  function wkd(d){var g=d.d.getDay();return g===0||g===6;}
+  function popup(l,dates){
+    var dest=encodeURIComponent(l.venue+', '+l.street+', '+l.cityline),max=8;
+    return '<div class="cvm-pop"><h3>'+esc(l.venue)+'</h3><p class="cvm-pop-city">'+esc(l.label)+'</p><p class="cvm-pop-addr">'+esc(l.street)+'<br>'+esc(l.cityline)+'</p><ul>'+
+      dates.slice(0,max).map(function(x){return '<li><b>'+fmt(x.d)+'</b> &middot; '+esc(x.hours)+(x.indoors?'<span class="cvm-tag">INDOORS</span>':'')+'</li>';}).join('')+
+      (dates.length>max?'<li>+ '+(dates.length-max)+' more dates in the schedule below</li>':'')+'</ul>'+
+      '<a class="cvm-dir" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+dest+'">Get Directions</a></div>';
+  }
+  function setActive(l,fromList){
+    if(active&&active.marker)L.DomUtil.removeClass(active.marker.getElement()||document.createElement('i'),'is-active');
+    document.querySelectorAll('.cvm-item.is-active').forEach(function(e){e.classList.remove('is-active');});
+    active=l;if(!l)return;
+    if(l.marker&&l.marker.getElement())L.DomUtil.addClass(l.marker.getElement(),'is-active');
+    var li=$('cvm-list').querySelector('[data-key="'+l.key+'"]');
+    if(li){li.classList.add('is-active');if(!fromList){var ul=$('cvm-list');ul.scrollTop=li.offsetTop-ul.offsetTop-8;}}
+  }
+
+  function render(){
+    var city=$('cvm-city').value,rad=+$('cvm-radius').value||0,wk=$('cvm-weekend').checked,msg='';
+    if(rad&&!origin)msg='Enter a ZIP code or tap "Use my location" to filter by distance.';
+    group.clearLayers();var ul=$('cvm-list');ul.innerHTML='';
+    var shown=[];
+    all.forEach(function(l){
+      l.marker=null;
+      var dates=wk?l.dates.filter(wkd):l.dates;
+      if(!dates.length||(city&&l.city!==city))return;
+      l.dist=origin&&l.ll?miles(origin,l.ll):null;
+      if(rad&&origin&&(l.dist===null||l.dist>rad))return;
+      l.shownDates=dates;shown.push(l);
+    });
+    shown.sort(function(a,b){return origin&&a.dist!==null&&b.dist!==null?a.dist-b.dist:a.shownDates[0].d-b.shownDates[0].d;});
+    shown.forEach(function(l){
+      if(l.ll){l.marker=L.marker(l.ll,{icon:icon(),title:l.venue,alt:l.venue}).bindPopup(popup(l,l.shownDates),{maxWidth:280}).addTo(group);
+        l.marker.on('click',function(){setActive(l);});}
+      var n=l.shownDates[0],li=document.createElement('li');
+      li.className='cvm-item';li.tabIndex=0;li.setAttribute('data-key',l.key);li.setAttribute('role','button');
+      li.innerHTML=(l.dist!==null&&origin?'<span class="cvm-item-dist">'+l.dist.toFixed(1)+' mi</span>':'')+'<p class="cvm-item-name">'+esc(l.venue)+'</p><p class="cvm-item-city">'+esc(l.label)+'</p>'+
+        '<p class="cvm-item-next">Next: <b>'+fmt(n.d)+'</b> &middot; '+esc(n.hours)+(l.shownDates.length>1?' &middot; +'+(l.shownDates.length-1)+' more':'')+'</p>';
+      function go(){setActive(l,true);if(l.marker){map.closePopup();map.once('moveend',function(){if(l.marker)l.marker.openPopup();});map.flyTo(l.ll,Math.max(map.getZoom(),12),{duration:.6});}if(window.innerWidth<992)$('cvm-map').scrollIntoView({behavior:'smooth',block:'center'});}
+      li.addEventListener('click',go);li.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
+      ul.appendChild(li);
+    });
+    if(!shown.length)ul.innerHTML='<li class="cvm-empty">No upcoming clinics match these filters. Try a wider distance or clear the filters.</li>';
+    $('cvm-count').textContent=shown.length+(shown.length===1?' location':' locations')+(wk?' with weekend clinics':'')+' coming up';
+    $('cvm-msg').textContent=msg;
+    var pts=shown.filter(function(l){return l.ll;}).map(function(l){return l.ll;});
+    if(origin&&rad)pts.push(origin);
+    if(pts.length)map.fitBounds(pts,{padding:[40,40],maxZoom:13,animate:!firstFit});
+    firstFit=false;active=null;
+  }
+
+  // 4. Look up any venue without a saved pin (cached in the browser)
+  function geocode(q,cb){
+    var ck='cvm-geo:'+q;try{var c=localStorage.getItem(ck);if(c){cb(JSON.parse(c));return;}}catch(e){}
+    fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&'+q).then(function(r){return r.json();}).then(function(j){
+      var ll=j&&j[0]?[+j[0].lat,+j[0].lon]:null;if(ll){try{localStorage.setItem(ck,JSON.stringify(ll));}catch(e){}}cb(ll);
+    }).catch(function(){cb(null);});
+  }
+  var missing=all.filter(function(l){return !l.ll;});
+  (function next(i){if(i>=missing.length)return;var l=missing[i];
+    geocode('q='+encodeURIComponent(l.street+', '+l.cityline),function(ll){if(ll){l.ll=ll;render();}setTimeout(function(){next(i+1);},1100);});})(0);
+
+  // 5. Filters
+  ['cvm-city','cvm-radius','cvm-weekend'].forEach(function(id){$(id).addEventListener('change',render);});
+  $('cvm-zip').addEventListener('input',function(){
+    var z=this.value.replace(/\D/g,'').slice(0,5);this.value=z;
+    if(z.length<5){if(origin&&origin.zip){origin=null;render();}return;}
+    geocode('postalcode='+z+'&country=us',function(ll){
+      if(!ll){$('cvm-msg').textContent='We could not find that ZIP code.';return;}
+      origin=ll;origin.zip=z;if(!$('cvm-radius').value)$('cvm-radius').value='25';render();
+    });
+  });
+  $('cvm-locate').addEventListener('click',function(){
+    if(!navigator.geolocation){$('cvm-msg').textContent='Your browser cannot share your location. Enter a ZIP code instead.';return;}
+    $('cvm-msg').textContent='Finding your location...';
+    navigator.geolocation.getCurrentPosition(function(p){origin=[p.coords.latitude,p.coords.longitude];$('cvm-zip').value='';if(!$('cvm-radius').value)$('cvm-radius').value='25';render();},
+      function(){$('cvm-msg').textContent='Location is turned off. Enter a ZIP code instead.';},{timeout:10000});
+  });
+  $('cvm-reset').addEventListener('click',function(){$('cvm-city').value='';$('cvm-radius').value='';$('cvm-weekend').checked=false;$('cvm-zip').value='';origin=null;render();});
+  render();
+})();
+</script>
+  </Fragment>
 </BaseLayout>
 
 <script>

@@ -105,7 +105,7 @@ export const siteInfo: SiteInfo = {
     "CityVAX (Low Cost Pet Vaccinations) runs low-cost pop-up vaccination clinics for dogs and cats in Houston, TX, and surrounding communities.",
   footerAbout:
     "CityVAX (Low Cost Pet Vaccinations) proudly serves Houston, TX, and surrounding communities with low-cost pet vaccinations at pop-up clinics.",
-  url: "https://www.cityvax.com",
+  url: "https://cityvax.com",
   logoColor: "/images/site/Logo-Circle.jpg",
   logoWhite: "/images/site/Logo-Circle.jpg",
   businessSchemaType: "VeterinaryCare",

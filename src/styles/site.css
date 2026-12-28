@@ -240,3 +240,80 @@ body .uwy.userway_p1 .userway_buttons_wrapper {
   .ppk .ppk-inc { font-size: 13px; }
   .ppk .ppk-bar { font-size: 12px; }
 }
+
+/* ---------------------------------------------------------------------------
+ * Bigger header logo on phones (client logo update, 2026-12-28). The buttons
+ * used to fill the row and squeeze the logo to 25px; they are slightly
+ * tighter here so the logo takes the freed width.
+ * ------------------------------------------------------------------------ */
+@media screen and (max-width: 479px) {
+  .nav-wrapper .brand,
+  .nav-wrapper .brand.w--current {
+    flex: 1 1 0;
+    min-width: 48px;
+    max-width: 84px;
+    margin: 0 4px 0 8px;
+  }
+  .nav-wrapper .brand .logo {
+    display: block;
+    width: 100%;
+    margin: 4px 0;
+  }
+  .nav-wrapper .nav-actions.with-online-pharmacy {
+    flex: 0 0 auto;
+  }
+  .nav-wrapper .nav-actions-select-language-online-pharmacy.flex-v {
+    width: 152px;
+    min-width: 0;
+  }
+  .nav-wrapper .nav-actions-select-language-online-pharmacy .html-embed.w-embed {
+    width: 100%;
+  }
+  .nav-wrapper .button-nav-wrapper {
+    width: 64px;
+    margin-left: 0;
+  }
+  .nav-wrapper .button-9 {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .nav-wrapper #google_translate_element .goog-te-gadget-simple,
+  .nav-wrapper #google_translate_element .goog-te-gadget-simple span,
+  .nav-wrapper #google_translate_element .goog-te-gadget-simple a,
+  .nav-wrapper .online-pharmacy-btn {
+    font-size: 12px !important;
+  }
+  .nav-wrapper #google_translate_element .goog-te-gadget-simple,
+  .nav-wrapper .online-pharmacy-btn {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .nav-wrapper .menu-button {
+    flex: 0 0 auto;
+    padding-left: 6px;
+    padding-right: 8px;
+  }
+}
+@media screen and (max-width: 359px) {
+  .nav-wrapper .nav-actions-select-language-online-pharmacy.flex-v {
+    width: 132px;
+    min-width: 0;
+  }
+  .nav-wrapper .button-nav-wrapper {
+    width: 56px;
+  }
+  .nav-wrapper .button-9 {
+    font-size: 10.5px;
+  }
+  .nav-wrapper #google_translate_element .goog-te-gadget-simple,
+  .nav-wrapper #google_translate_element .goog-te-gadget-simple span,
+  .nav-wrapper #google_translate_element .goog-te-gadget-simple a,
+  .nav-wrapper .online-pharmacy-btn {
+    font-size: 10.5px !important;
+  }
+  .nav-wrapper #google_translate_element .goog-te-gadget-simple,
+  .nav-wrapper .online-pharmacy-btn {
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+}

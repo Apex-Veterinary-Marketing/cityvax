@@ -3,8 +3,9 @@
 // The clinic calendar is the Schedule collection (src/content/schedule/, one
 // file per day): each day is a .location-box with every location's rich text
 // followed by its "View Map" / "Add To Calendar" buttons, like the live CMS list.
-// As on the live site, days before the current month are hidden in the browser
-// (live custom code), and the header shows the Instant Rebate banner.
+// Past days drop off on their own 5 days after the clinic (src/lib/schedule.ts):
+// left out at build time, and hidden in the browser so no rebuild is needed.
+// The header shows the Instant Rebate banner.
 // The live page also carries a hidden Storepoint map embed; it is never shown,
 // so it is left out.
 // Interactive clinic map (HubSpot ticket 52713207058): same code as the live
@@ -15,8 +16,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import WfPageHeader from "../components/WfPageHeader.astro";
 import WfCtaSection from "../components/WfCtaSection.astro";
 import WfLocationSection from "../components/WfLocationSection.astro";
+import { isExpired } from "../lib/schedule";
 
-const days = (await getCollection("schedule")).sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
+const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+const days = (await getCollection("schedule", ({ data }) => !isExpired(isoDay(data.date)))).sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
 const calendarUrl = "https://calendar.google.com/calendar/u/0/r/eventedit?state=%5Bnull%2Cnull%2Cnull%2Cnull%2C%5B13%5D%5D";
 const label = (d: Date) => d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 ---
@@ -33,7 +36,7 @@ const label = (d: Date) => d.toLocaleDateString("en-US", { month: "long", day: "
       <div class="w-dyn-list">
         <div role="list" class="w-dyn-items">
           {days.map((day) => (
-            <div data-event-date={label(day.data.date)} role="listitem" class="w-dyn-item">
+            <div data-event-date={label(day.data.date)} data-event-day={isoDay(day.data.date)} role="listitem" class="w-dyn-item">
               <div class="location-box">
                 {day.data.locations.map((loc) => (
                   <>
@@ -117,7 +120,7 @@ const label = (d: Date) => d.toLocaleDateString("en-US", { month: "long", day: "
     '1125calderdr':[29.49250,-95.10544],'3205kirbydr':[29.54939,-95.39985],'6434fm1463rd':[29.69840,-95.84730],
     '1700wleaguecitypkwy':[29.48752,-95.11130],'15050fairfieldvillagesquaredr':[29.99109,-95.73829],
     '94wgrandpkwys':[29.77950,-95.77950],'20430southwestfwy':[29.55982,-95.69918],'6840smasonrd':[29.70442,-95.74324],
-    '18321wairportblvd':[29.65156,-95.70200]
+    '18321wairportblvd':[29.65156,-95.70200],'3210fm1463':[29.74347,-95.85379]
   };
   var MONTHS=['january','february','march','april','may','june','july','august','september','october','november','december'];
   var DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -262,10 +265,9 @@ const label = (d: Date) => d.toLocaleDateString("en-US", { month: "long", day: "
 </BaseLayout>
 
 <script>
-  // Live custom code: hide days before the first day of the current month.
-  const now = new Date();
-  const firstDayThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-  document.querySelectorAll<HTMLElement>("[data-event-date]").forEach((card) => {
-    if (new Date(card.dataset.eventDate!) < firstDayThisMonth) card.style.display = "none";
+  // Hide days that ended more than 5 days ago, even if the site hasn't been rebuilt since.
+  import { isExpired } from "../lib/schedule";
+  document.querySelectorAll<HTMLElement>("[data-event-day]").forEach((card) => {
+    if (isExpired(card.dataset.eventDay!)) card.style.display = "none";
   });
 </script>
